@@ -107,7 +107,7 @@ podman を使うときは、`just CONTAINER=podman start` のように指定し�
 just test
 ```
 
-食堂PDFのパーサ、キッチンカーのスクレイパー、API生成、過去の食堂データの欠落を検出する検証の回帰テストを実行します。`just` の `PYTHON` 変数が指すインタプリタで動くため、依存関係を入れた環境を指定してください。
+`scripts/test_*.py` をすべて実行します。このテストには、食堂PDFのパーサ、キッチンカーのスクレイパー、API生成、過去の食堂データの欠落を検出する検証の回帰テストなどが含まれています。`just` の `PYTHON` 変数が指すインタプリタで動くため、依存関係を入れた環境を指定してください。
 
 ```bash
 just PYTHON=/path/to/venv/bin/python test
