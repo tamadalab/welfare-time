@@ -5,6 +5,7 @@
     {{ partial "action_bar.html" . }}
 {{ end }}
 {{ define "main" }}
+{{ partial "notices.html" . }}
 <div class="grid grid-cols-1 md:grid-cols-12 gap-1">
     <!-- Map (Left side from Tablet(md), Top on Mobile) -->
     <div class="md:col-span-7 lg:col-span-7">
