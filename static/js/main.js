@@ -163,10 +163,10 @@ async function fetchData() {
     const dateObj = new Date(Date.UTC(year, month - 1, day));
 
     const dayOfWeek = ['日', '月', '火', '水', '木', '金', '土'][dateObj.getUTCDay()];
-    
+
     updateElementText('current-date-display', `${targetDateStr} (${dayOfWeek})`);
     setElementDisplay('loading-overlay', 'flex');
-    
+
     const current = new Date(Date.UTC(year, month - 1, day));
 
     const prev = new Date(current);
@@ -174,7 +174,7 @@ async function fetchData() {
 
     const next = new Date(current);
     next.setUTCDate(next.getUTCDate() + 1);
-    
+
     // 日付の移動のボタンは、PC の日付ナビとスマートフォンの操作バーに1組ずつあるので、両方に設定する
     document.querySelectorAll('[data-action="prev-day"]').forEach(btn => {
         btn.onclick = () => window.location.search = "date=" + prev.toISOString().slice(0, 10);
@@ -197,11 +197,11 @@ async function fetchData() {
         if (masterRes.ok) master = await masterRes.json();
         // 情報元のモーダルで PDF の日付を出すのに使うので、先に読んでおく
         const status = statusRes.ok ? await statusRes.json() : null;
-        
+
         const shopGrid = document.getElementById('shop-grid');
         if (scheduleRes.ok) {
             currentData = await scheduleRes.json();
-            
+
             // カテゴリの一覧は、マスターに現れる順に並べ、キッチンカーは必ず最後に置く。
             // 表示フィルタの項目の順と、並び替えのカテゴリ順に使う。
             // マスターにキッチンカーの施設があっても途中に並ばないよう、集めるときは除いておく。
@@ -223,7 +223,7 @@ async function fetchData() {
             const rerender = () => render(isMapPage ? syncMapHighlight : undefined);
             Filter.initUI(categories, rerender);
             Sort.initUI(rerender, categories);
-            
+
             // マップの操作は、最初の描画が終わってから一度だけ初期化する。
             // イベントは一覧とマップに委譲するので、描き直すたびに初期化し直す必要はない。
             render(isMapPage ? initMapInteractions : undefined);
@@ -304,7 +304,7 @@ function buildCardHtml(shop, status, view) {
                 ${linkIconHtml.replace('shrink-0', 'shrink-0 mt-1')}
             </div>
             ${headline ? `<p class="text-[10px] text-ksu dark:text-blue-400 font-bold line-clamp-1 mb-2">${headline}</p>` : ''}
-            
+
             <div class="mt-auto pt-2 border-t border-slate-50 dark:border-slate-700/50">
                 <div class="flex items-center justify-between gap-2 text-[10px] sm:text-[11px]">
                     <div class="flex items-center gap-1 text-slate-500 dark:text-slate-400 min-w-0">
@@ -317,7 +317,7 @@ function buildCardHtml(shop, status, view) {
                     </div>
                 </div>
             </div>
-            
+
             ${note ? `<div class="mt-2 p-1.5 bg-slate-50 dark:bg-slate-900/50 rounded text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed border border-slate-100 dark:border-slate-800">${note}</div>` : ''}
             ${linkHtml}
         </div>`;
@@ -360,13 +360,13 @@ function render(onRendered) {
     const grid = document.getElementById('shop-grid');
     if (!grid) return;
     grid.innerHTML = '';
-    
+
     let allShops = currentData.facilities;
     const targetDateStr = getTargetDateStr();
 
     // Helper to get status label for filter and sort
     const getLabel = (s) => getShopStatus(s.start_time, s.end_time, targetDateStr).label;
-    
+
     // 1. Filter
     allShops = allShops.filter(s => Filter.match(s, getLabel(s), LABEL_NOW_OPEN));
 
@@ -398,7 +398,7 @@ function renderProvenance(sources, statusSources) {
     if (!sourceLinks) return;
 
     let html = '';
-    
+
     // 1. General Welfare Info Source
     html += `
         <a href="https://www.kyoto-su.ac.jp/campus/welfare/" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-sm text-slate-600 dark:text-slate-300 transition-colors" target="_blank">
@@ -659,7 +659,7 @@ document.querySelectorAll('nav a').forEach(a => {
     if (url.origin !== window.location.origin) return;
     url.searchParams.set('date', targetDateStr);
     a.href = url.toString();
-    
+
     const href = a.getAttribute('href').replace(/\/$/, '');
     const isHome = href === '' || href === `${BASE_PATH}`;
     const isMatch = (isHome && !isMapPage) ||
@@ -687,7 +687,7 @@ if (dateSelector && dateInput && typeof flatpickr === 'function') {
     dateSelector.addEventListener('click', (e) => {
         e.preventDefault();
         fp.open();
-    });    
+    });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
