@@ -8,9 +8,6 @@ disableKinds = ['taxonomy', 'term']
   brand_icon = "assets/icon.svg"
   googleAnalytics4 = "G-16KW5F4YZC"
 
-[markup.goldmark.renderer]
-unsafe = true
-
 [[menus.main]]
   name = "カード"
   url = "/"
