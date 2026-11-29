@@ -4,10 +4,13 @@ import os
 import sys
 import argparse
 
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT_DIR = os.path.dirname(SCRIPTS_DIR)
+
 def test_cafeteria_parser(input_pdf, output_json):
     # スクリプトの実行。テストを起動したインタプリタを使う。python3 を直に
     # 指定すると、仮想環境から実行したときに pdfplumber が見つからず落ちる。
-    subprocess.run([sys.executable, "scripts/parse_cafeteria_pdf.py", input_pdf, "-o", output_json], check=True)
+    subprocess.run([sys.executable, os.path.join(SCRIPTS_DIR, "parse_cafeteria_pdf.py"), input_pdf, "-o", output_json], check=True)
     
     with open(output_json, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -25,9 +28,11 @@ def test_cafeteria_parser(input_pdf, output_json):
     print("Regression test passed: 348 entries and correct note extraction.")
 
 if __name__ == "__main__":
+    dest_pdf = os.path.join(ROOT_DIR, "testdata", "2026_05.pdf")
+    dest_json = os.path.join(ROOT_DIR, "tmp", "test_result.json")
     parser = argparse.ArgumentParser()
-    parser.add_argument("--pdf", default="testdata/2026_05.pdf", help="Path to input PDF")
-    parser.add_argument("--output", default="tmp/test_result.json", help="Path to output JSON")
+    parser.add_argument("--pdf", default=dest_pdf, help="Path to input PDF")
+    parser.add_argument("--output", default=dest_json, help="Path to output JSON")
     args = parser.parse_args()
 
     # Ensure output directory exists
@@ -37,4 +42,4 @@ if __name__ == "__main__":
         test_cafeteria_parser(args.pdf, args.output)
     except Exception as e:
         print(f"Test failed: {e}")
-        exit(1)
+        sys.exit(1)
