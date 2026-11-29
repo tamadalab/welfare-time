@@ -26,7 +26,7 @@
 
 ## 正規化
 
-正規化は `scripts/generator.py` と `scripts/scrape_kitchen_cars.py` の双方に同じ実装があります。片方だけ変更すると突き合わせが壊れます。
+正規化は `scripts/normalize.py` で定義されています。
 
 1. **`squash_name(x)`**：名前（Name）と備考（Note）に使います。
    - NFKC で正規化します（全角英数を半角にします）。

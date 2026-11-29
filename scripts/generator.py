@@ -2,10 +2,10 @@ import json
 import os
 import argparse
 import re
-import unicodedata
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+import normalize
 
 # Define timezones
 JST = timezone(timedelta(hours=9), "JST")
@@ -24,31 +24,6 @@ def save_json(data, path):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
 
-def squash_name(x):
-    if not isinstance(x, str): return ""
-    x = unicodedata.normalize("NFKC", x)
-    x = x.replace("(", "（").replace(")", "）")
-    x = re.sub(r"\s+", " ", x).strip()
-    return x
-
-def squash_field(x):
-    if not isinstance(x, str): return ""
-    x = unicodedata.normalize("NFKC", x)
-    x = re.sub(r"\s+", "", x)
-    x = x.replace("(", "（").replace(")", "）")
-    x = x.replace("~", "～")
-    return x
-
-def slugify(text):
-    return re.sub(r"[^\w\s-]", "", text).strip().lower().replace(" ", "-")
-
-def get_id_from_url(url, fallback_name):
-    if url:
-        match = re.search(r"/([^/]+)$", url.strip("/"))
-        if match:
-            return match.group(1)
-    return slugify(fallback_name)
-
 def load_master(master_path):
     """Load the master data and build the lookup maps.
 
@@ -63,13 +38,13 @@ def load_master(master_path):
 
     cafeteria_master_map = {}
     for c in facilities:
-        key = (squash_name(c["name"]), squash_field(c["location"]))
+        key = (normalize.squash_name(c["name"]), normalize.squash_field(c["location"]))
         cafeteria_master_map[key] = c
 
     kitchen_car_master_map = {}
     kc_list = master_raw.get("kitchen_cars", []) + [f for f in facilities if f.get("category") == "キッチンカー"]
     for k in kc_list:
-        key = squash_name(k["name"])
+        key = normalize.squash_name(k["name"])
         kitchen_car_master_map[key] = k
 
     return cafeteria_master_map, kitchen_car_master_map, facilities
@@ -135,8 +110,8 @@ def add_cafeteria_schedules(schedule_map, cafeteria_dir, cafeteria_master_map, b
             if source_entry not in day_data["sources"]:
                 day_data["sources"].append(source_entry)
 
-            norm_name = squash_name(s["name"])
-            norm_loc = squash_field(s["location"])
+            norm_name = normalize.squash_name(s["name"])
+            norm_loc = normalize.squash_field(s["location"])
             m_info = cafeteria_master_map.get((norm_name, norm_loc))
 
             if not m_info:
@@ -146,7 +121,7 @@ def add_cafeteria_schedules(schedule_map, cafeteria_dir, cafeteria_master_map, b
                 # Provide hints for potential matches
                 record["hints"].update(m["id"] for k, m in cafeteria_master_map.items()
                                        if norm_name in k[0] or k[0] in norm_name)
-                shop_id = slugify(f"MISSING-{norm_name}-{norm_loc}")
+                shop_id = normalize.slugify(f"MISSING-{norm_name}-{norm_loc}")
             else:
                 shop_id = m_info["id"]
 
@@ -194,7 +169,7 @@ def add_kitchen_car_schedules(schedule_map, kitchen_car_schedules, kitchen_car_m
     """Add the archived kitchen car entries."""
     for s in kitchen_car_schedules:
         day_data = get_or_create_date(schedule_map, s["date"])
-        norm_name = squash_name(s["name"])
+        norm_name = normalize.squash_name(s["name"])
         m_info = kitchen_car_master_map.get(norm_name)
         target_url = s.get("url", "") or (m_info.get("url", "") if m_info else "")
 
@@ -203,9 +178,9 @@ def add_kitchen_car_schedules(schedule_map, kitchen_car_schedules, kitchen_car_m
         if m_info and "id" in m_info:
             shop_id = m_info["id"]
         elif target_url:
-            shop_id = get_id_from_url(target_url, s["name"])
+            shop_id = normalize.get_id_from_url(target_url, s["name"])
         else:
-            shop_id = slugify(norm_name)
+            shop_id = normalize.slugify(norm_name)
 
         day_data["facilities"].append({
             "id": shop_id,
@@ -264,11 +239,11 @@ def validate_extra_entry(raw):
 
     entry = {
         "id": raw["id"],
-        "name": squash_name(raw["name"]),
+        "name": normalize.squash_name(raw["name"]),
         "url": url,
         "image_url": "",
         "headline": raw.get("headline", ""),
-        "location": squash_field(raw["location"]),
+        "location": normalize.squash_field(raw["location"]),
         "google_map": "",
         "category": raw.get("category") or "ショップ",
         "start_time": raw["start_time"],
