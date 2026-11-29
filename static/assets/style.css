@@ -67,7 +67,7 @@
     background: #00387D;
     border-color: #00387D;
 }
-.dark .flatpickr-current-month, 
+.dark .flatpickr-current-month,
 .dark .flatpickr-month {
     color: #f1f5f9;
     fill: #f1f5f9;
@@ -79,7 +79,7 @@
 /* Map wrapper sticky behavior */
 #map-wrapper {
     position: sticky;
-    top: 140px; /* Adjust based on header height, approx 96px */
+    top: 140px; /* ヘッダーの高さ（約124px）の下に、16px の余白をあけて固定する */
     transition: opacity 0.3s ease-in-out;
     /* Ensure the container doesn't clip the sticky element */
     will-change: transform;
@@ -90,13 +90,6 @@
         position: relative;
         top: 0;
     }
-}
-
-/* Text truncate utilities if not handled by tailwind line-clamp */
-.text-truncate {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 /* Animations for Modals */
