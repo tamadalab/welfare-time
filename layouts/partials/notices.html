@@ -1,0 +1,17 @@
+{{/*
+  自動更新の停止と、PDF の未公開を知らせる注意書き。main.js が条件に応じて表示する。
+  ヘッダー（固定表示）の中に置くと、表示したときにヘッダーが高くなり、マップのページで
+  固定した地図の上の部分が隠れる（#169）。そのため、ヘッダーの外の、一覧の上に置く。
+*/}}
+<!-- 毎朝の自動更新が止まっているときの注意書き。main.js が last_updated を見て表示する -->
+<div id="stale-notice" role="alert" class="hidden mb-3 items-start gap-2 px-3 py-2 rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/30 text-sm font-bold text-red-700 dark:text-red-300">
+    <i class="bi bi-exclamation-triangle-fill shrink-0"></i>
+    <span id="stale-notice-text"></span>
+</div>
+
+<!-- 表示中の月の食堂の PDF が、大学からまだ公開されていないときの注意書き。
+     異常ではなく公開待ちなので、自動更新の停止（赤）と分けて情報の色（青）にする -->
+<div id="unpublished-notice" role="status" class="hidden mb-3 items-start gap-2 px-3 py-2 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/30 text-sm text-blue-700 dark:text-blue-300">
+    <i class="bi bi-info-circle-fill shrink-0"></i>
+    <span id="unpublished-notice-text"></span>
+</div>
