@@ -1,5 +1,5 @@
 /**
- * Sort Management Module
+ * 店舗の並び替えを扱う。選んだ並び順は localStorage に保存する。
  */
 
 const Sort = {
@@ -8,7 +8,7 @@ const Sort = {
     categoryOrder: [],
 
     /**
-     * Load sort preference from localStorage
+     * 並び順を localStorage から読む。
      */
     load() {
         // 旧キーに保存された値を、新しいキーへ引き継ぐ
@@ -21,16 +21,16 @@ const Sort = {
     },
 
     /**
-     * Save sort preference to localStorage
+     * 並び順を localStorage に保存する。
      */
     save() {
         localStorage.setItem('welfare-time-sort', this.current);
     },
 
     /**
-     * Initialize sort UI
-     * @param {Function} onUpdate - Callback when sort changes
-     * @param {Array<string>} categories - Category names in display order
+     * 並び替えのモーダルのラジオボタンを準備する。
+     * @param {Function} onUpdate - 並び順が変わったときに呼ぶ関数
+     * @param {Array<string>} categories - カテゴリの名前（表示する順）
      */
     initUI(onUpdate, categories = []) {
         this.categoryOrder = categories;
@@ -45,11 +45,11 @@ const Sort = {
     },
 
     /**
-     * Sort an array of shops
+     * 店舗の配列を、選んだ並び順に並べた新しい配列を返す。
      * @param {Array} shops 
-     * @param {Function} getStatusLabel - Function to get status label for a shop
-     * @param {string} openLabel - Constant for 'Open' label
-     * @returns {Array} Sorted shops
+     * @param {Function} getStatusLabel - 店舗の営業状態のラベルを返す関数
+     * @param {string} openLabel - 営業中を表すラベル
+     * @returns {Array} 並べた店舗の配列
      */
     sort(shops, getStatusLabel, openLabel) {
         return [...shops].sort((a, b) => {
@@ -70,7 +70,7 @@ const Sort = {
     },
 
     /**
-     * Position of the shop's category in categoryOrder. Unknown categories go last.
+     * 店舗のカテゴリが categoryOrder の何番目かを返す。一覧にないカテゴリは最後にする。
      * @param {Object} shop
      * @returns {number}
      */

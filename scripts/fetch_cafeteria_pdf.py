@@ -8,7 +8,7 @@ import re
 import unicodedata
 from datetime import datetime, timedelta, timezone
 
-# Define timezones
+# 日時はすべて日本時間で扱う
 JST = timezone(timedelta(hours=9), "JST")
 
 def load_metadata(metadata_file):

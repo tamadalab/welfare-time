@@ -7,7 +7,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 import normalize
 
-# Define timezones
+# 日時はすべて日本時間で扱う
 JST = timezone(timedelta(hours=9), "JST")
 
 def load_json(path):
@@ -25,10 +25,10 @@ def save_json(data, path):
         json.dump(data, f, indent=2, ensure_ascii=False)
 
 def load_master(master_path):
-    """Load the master data and build the lookup maps.
+    """マスターデータを読み、店舗を引くための辞書を作る。
 
-    Cafeterias are looked up by (name, location) because the source PDF has no
-    identifier. Kitchen cars are looked up by name only.
+    食堂の PDF には店舗の ID がないので、食堂は（名前, 場所）の組で引く。
+    キッチンカーは名前だけで引く。
     """
     master_raw = load_json(master_path)
     if not master_raw:
@@ -50,21 +50,21 @@ def load_master(master_path):
     return cafeteria_master_map, kitchen_car_master_map, facilities
 
 def merge_kitchen_car_archive(past_archive, scraped, today_str):
-    """Merge the archive with a fresh scrape. No side effects.
+    """アーカイブと、取得したばかりのキッチンカーの出店情報を合わせる。引数は変更しない。
 
-    Entries before today are frozen: the source site drops past data quickly,
-    so the archive is the only record of what actually happened.
-    Entries from today on are replaced by the scraped data, so that cancellations
-    and time changes are reflected. Today's entries become frozen tomorrow.
+    今日より前のエントリは凍結する。取得元のサイトは過去の情報をすぐに消すので、
+    実際に何があったかの記録はアーカイブにしか残らないからである。
+    今日以降のエントリは取得した内容で置き換え、出店の取りやめや時間の変更を反映する。
+    今日のエントリは、明日になると凍結される。
     """
     frozen_past = [d for d in past_archive if d["date"] < today_str]
-    # A scrape may still contain past entries (e.g. recovering after skipped runs);
-    # archive them too instead of dropping them. Archived entries take precedence.
+    # 取得した内容に過去のエントリが含まれることがある（実行されなかった日のあとなど）。
+    # 捨てずにアーカイブに加える。同じ (id, date) は、アーカイブにあるほうを優先する。
     frozen_past += [d for d in scraped if d["date"] < today_str]
     if scraped:
         upcoming = [d for d in scraped if d["date"] >= today_str]
     else:
-        # An empty scrape most likely means a fetch failure; keep the archive as is.
+        # 0件のときは取得に失敗した可能性が高いので、アーカイブをそのまま使う。
         upcoming = [d for d in past_archive if d["date"] >= today_str]
 
     merged = []
@@ -87,15 +87,15 @@ def get_or_create_date(schedule_map, date_str):
     return schedule_map[date_str]
 
 def add_cafeteria_schedules(schedule_map, cafeteria_dir, cafeteria_master_map, base_url):
-    """Add the parsed cafeteria entries, resolving the shop id from the master.
+    """PDF から読んだ食堂のエントリを加える。店舗の ID はマスターから引く。
 
-    Returns the shops that could not be resolved, keyed by (name, location).
-    They still get an entry with a generated id so that the day is not lost;
-    the caller reports them instead of failing the whole run.
+    マスターで引けなかった店舗を、（名前, 場所）をキーにした辞書で返す。
+    その日の情報を失わないよう、引けなかった店舗にも ID を作ってエントリを加える。
+    呼び出し側は、実行全体を失敗させずに、引けなかった店舗を報告する。
     """
     unresolved = {}
     for p in Path(cafeteria_dir).glob("*.json"):
-        # Match {YYYY_MM}.json to daily/{YYYY_MM}.pdf
+        # {YYYY_MM}.json の取得元は daily/{YYYY_MM}.pdf である
         source_filename = p.name.replace(".json", ".pdf")
 
         entries = load_json(str(p))
@@ -105,7 +105,7 @@ def add_cafeteria_schedules(schedule_map, cafeteria_dir, cafeteria_master_map, b
         for s in entries:
             day_data = get_or_create_date(schedule_map, s["date"])
 
-            # Add source to day as an absolute path for the frontend
+            # 取得元の PDF を、その日の sources に絶対URLで加える
             source_entry = {"name": source_filename, "url": f"{base_url}/daily/{source_filename}"}
             if source_entry not in day_data["sources"]:
                 day_data["sources"].append(source_entry)
@@ -118,7 +118,7 @@ def add_cafeteria_schedules(schedule_map, cafeteria_dir, cafeteria_master_map, b
                 record = unresolved.setdefault((norm_name, norm_loc), {"dates": [], "sources": set(), "hints": set()})
                 record["dates"].append(s["date"])
                 record["sources"].add(source_filename)
-                # Provide hints for potential matches
+                # 名前が似ている店舗を、マスターを直すときのヒントとして集める
                 record["hints"].update(m["id"] for k, m in cafeteria_master_map.items()
                                        if norm_name in k[0] or k[0] in norm_name)
                 shop_id = normalize.slugify(f"MISSING-{norm_name}-{norm_loc}")
@@ -143,10 +143,10 @@ def add_cafeteria_schedules(schedule_map, cafeteria_dir, cafeteria_master_map, b
     return unresolved
 
 def report_unresolved_shops(unresolved):
-    """Report shops missing from the master. Notifies, never fails the run.
+    """マスターにない店舗を報告する。知らせるだけで、実行は失敗させない。
 
-    Failing here would stop the whole daily update over a single renamed shop,
-    so the data keeps flowing and the operator is told what to fix.
+    ここで失敗させると、店舗が1つ改名されただけで毎朝の更新がすべて止まる。
+    そのため、データの更新は続け、直すべきことを管理者に知らせる。
     """
     if not unresolved:
         return
@@ -166,15 +166,15 @@ def report_unresolved_shops(unresolved):
               f" / scripts/facilities.json に追加してください。未登録のままだと missing- で始まるIDで公開されます。")
 
 def add_kitchen_car_schedules(schedule_map, kitchen_car_schedules, kitchen_car_master_map):
-    """Add the archived kitchen car entries."""
+    """アーカイブにあるキッチンカーのエントリを加える。"""
     for s in kitchen_car_schedules:
         day_data = get_or_create_date(schedule_map, s["date"])
         norm_name = normalize.squash_name(s["name"])
         m_info = kitchen_car_master_map.get(norm_name)
         target_url = s.get("url", "") or (m_info.get("url", "") if m_info else "")
 
-        # For kitchen cars, missing from master is NOT an error.
-        # Priority: Master ID > URL Hash > Slugified Name
+        # キッチンカーは、マスターになくてもエラーにしない。
+        # ID は、マスターの ID、URL の最後の部分、名前から作った文字列の順に選ぶ。
         if m_info and "id" in m_info:
             shop_id = m_info["id"]
         elif target_url:
@@ -206,7 +206,7 @@ def to_minutes(hhmm):
     return int(hours) * 60 + int(minutes)
 
 def validate_extra_entry(raw):
-    """Normalize one entry of data/extra/*.json. Returns (entry, error)."""
+    """data/extra/*.json の1件を検査して整える。(エントリ, エラー) の組を返す。"""
     if not isinstance(raw, dict):
         return None, "エントリがオブジェクトではありません"
 
@@ -255,13 +255,13 @@ def validate_extra_entry(raw):
     return (raw["date"], entry), None
 
 def load_extra_schedules(extra_dir):
-    """Read data/extra/*.json: shops that are not official or open only temporarily.
+    """data/extra/*.json を読む。大学の管理外の店舗や、臨時に出店する店舗のデータである。
 
-    Each file is an array of one-day entries. Files are read in name order, so a
-    later file wins over an earlier one for the same (id, date). A broken file or
-    entry is skipped and reported; it never stops the daily update.
+    各ファイルは、1日分のエントリの配列である。ファイルは名前の順に読むので、
+    同じ (id, date) は後のファイルのものが優先される。壊れたファイルやエントリは
+    読み飛ばして報告し、毎朝の更新は止めない。
 
-    Returns the (date, entry) pairs and the problems found.
+    (日付, エントリ) の組の一覧と、見つかった問題の一覧を返す。
     """
     entries, problems = [], []
     if not extra_dir or not os.path.isdir(extra_dir):
@@ -286,7 +286,7 @@ def load_extra_schedules(extra_dir):
     return entries, problems
 
 def report_extra_problems(problems):
-    """Report skipped extra entries. Notifies, never fails the run."""
+    """読み飛ばした臨時店舗のエントリを報告する。知らせるだけで、実行は失敗させない。"""
     if not problems:
         return
     print(f"\n!!! {len(problems)} problem(s) in data/extra, skipped:")
@@ -297,14 +297,14 @@ def report_extra_problems(problems):
         print(f"::warning title=臨時店舗のJSONに問題があります::{len(problems)}件を読み飛ばしました: {detail}")
 
 def add_extra_schedules(schedule_map, extra_entries):
-    """Add the extra shops. The same (id, date) as an existing entry replaces it."""
+    """臨時店舗を加える。同じ (id, date) のエントリがすでにあれば置き換える。"""
     for date_str, entry in extra_entries:
         day_data = get_or_create_date(schedule_map, date_str)
         day_data["facilities"] = [f for f in day_data["facilities"] if f["id"] != entry["id"]]
         day_data["facilities"].append(dict(entry))
 
 def fill_date_gaps(schedule_map):
-    """Fill gaps between the first and last dates to ensure continuity."""
+    """最初の日付から最後の日付までの間で、抜けている日を空のエントリで埋める。"""
     if not schedule_map:
         return
     all_dates = sorted(schedule_map.keys())
@@ -315,19 +315,19 @@ def fill_date_gaps(schedule_map):
         curr_dt += timedelta(days=1)
 
 def inject_static_schedules(schedule_map, facilities):
-    """Add shops that keep fixed hours (ATMs, convenience stores) to every day."""
+    """営業時間が決まっている店舗（ATM やコンビニなど）を、すべての日に加える。"""
     for date_str, day_data in schedule_map.items():
         dt = datetime.strptime(date_str, "%Y-%m-%d")
-        weekday = dt.weekday() # 0=Mon, 5=Sat, 6=Sun
+        weekday = dt.weekday() # 0 が月曜日、5 が土曜日、6 が日曜日
 
         for m_shop in facilities:
             if "static-hours" not in m_shop:
                 continue
 
             hours_str = ""
-            if weekday < 5: # Mon-Fri
+            if weekday < 5: # 月曜日から金曜日
                 hours_str = m_shop["static-hours"].get("ordinary", "")
-            elif weekday == 5: # Sat
+            elif weekday == 5: # 土曜日
                 hours_str = m_shop["static-hours"].get("saturday", "")
 
             if hours_str and hours_str != "closed":
@@ -352,20 +352,20 @@ def inject_static_schedules(schedule_map, facilities):
 
 def build_schedule_map(cafeteria_dir, kitchen_car_schedules, cafeteria_master_map,
                        kitchen_car_master_map, facilities, base_url, now_jst, extra_entries=()):
-    """Build the date-keyed schedule from every source.
+    """すべての取得元から、日付をキーにした営業情報を作る。
 
-    The order matters: cafeterias, kitchen cars, static shops, then extra shops,
-    so that the facilities of a day keep that order. Gaps are filled before
-    injecting the static shops so that the filled days get them too. The extra
-    shops come last so that they can replace an entry of any other source, and
-    their dates are created before the gaps are filled.
+    加える順序に意味がある。食堂、キッチンカー、営業時間が決まっている店舗、臨時店舗の
+    順に加え、各日の facilities もこの順に並ぶ。抜けている日を埋めてから、営業時間が
+    決まっている店舗を加えるので、埋めた日にもその店舗が入る。臨時店舗は、ほかの
+    取得元のエントリを置き換えられるように最後に加える。臨時店舗の日付は、抜けている
+    日を埋める前に作っておく。
 
-    Returns the schedule and the shops that could not be resolved in the master.
+    営業情報と、マスターで引けなかった店舗を返す。
     """
     schedule_map = {}
 
-    # Ensure a minimum window around today (7 days ago to 32 days ahead)
-    # This ensures static shops appear for the current period even if no other data exists.
+    # 今日の前後（7日前から32日後まで）の日付は必ず作る。
+    # ほかのデータがなくても、この期間には営業時間が決まっている店舗が表示される。
     start_init = now_jst - timedelta(days=7)
     for i in range(40):
         get_or_create_date(schedule_map, (start_init + timedelta(days=i)).strftime("%Y-%m-%d"))
@@ -380,7 +380,7 @@ def build_schedule_map(cafeteria_dir, kitchen_car_schedules, cafeteria_master_ma
     return schedule_map, unresolved
 
 def write_daily_api(schedule_map, api_schedule_dir, now_jst):
-    """Write api/schedule/{date} and the today/yesterday/tomorrow shortcuts."""
+    """api/schedule/{date} と、today、yesterday、tomorrow のファイルを書き出す。"""
     for date_str, data in schedule_map.items():
         save_json(data, os.path.join(api_schedule_dir, f"{date_str}"))
 
@@ -394,7 +394,7 @@ def write_daily_api(schedule_map, api_schedule_dir, now_jst):
             save_json(schedule_map[d_str], os.path.join(api_schedule_dir, f"{label}"))
 
 def write_weekly_api(schedule_map, api_schedule_dir, now_jst):
-    """Write api/schedule/weeks/{n}, covering this week and the following ones."""
+    """api/schedule/weeks/{n} を、今週からデータのある最後の週まで書き出す。"""
     current_monday = now_jst - timedelta(days=now_jst.weekday())
     all_dates = sorted(schedule_map.keys())
     max_date_str = all_dates[-1] if all_dates else now_jst.strftime("%Y-%m-%d")
@@ -413,13 +413,13 @@ def write_weekly_api(schedule_map, api_schedule_dir, now_jst):
             "timezone": "JST",
             "daily_schedules": daily_schedules
         }
-        # Save as weeks/0, weeks/1, etc.
+        # weeks/0、weeks/1 などに書き出す。今週の分は week にも書き出す。
         os.makedirs(os.path.join(api_schedule_dir, "weeks"), exist_ok=True)
         save_json(week_data, os.path.join(api_schedule_dir, f"weeks/{w}"))
         if w == 0: save_json(week_data, os.path.join(api_schedule_dir, "week"))
 
 def write_shops_api(schedule_map, output_dir):
-    """Write api/shops/{id} and the index. Returns the shops keyed by id."""
+    """api/shops/{id} と一覧を書き出す。店舗を、ID をキーにした辞書で返す。"""
     all_shops = {}
     for date_str, data in sorted(schedule_map.items()):
         for c in data["facilities"]:
@@ -437,12 +437,12 @@ def write_shops_api(schedule_map, output_dir):
     return all_shops
 
 def build_status_source(filename, info, base_url):
-    """Build one entry of sources in api/status from the PDF metadata.
+    """PDF のメタデータから、api/status の sources の1件を作る。
 
-    month tells which month the PDF covers, so that the frontend can tell
-    "not published yet" from "closed all day" (a closed day has no source either).
-    last_modified comes as an HTTP date and fetched_at is in UTC for older PDFs,
-    so both are converted to JST like the other timestamps.
+    month は、その PDF が対象とする月である。フロントエンドは month を見て、
+    「まだ公開されていない」と「終日休業」を見分ける（休業日にも取得元はない）。
+    last_modified は HTTP の日付の形式で、古い PDF の fetched_at は UTC なので、
+    ほかの日時と同じように、どちらも日本時間に変換する。
     """
     m = re.fullmatch(r"(\d{4})_(\d{2})\.pdf", filename)
     info = info if isinstance(info, dict) else {}
@@ -467,7 +467,7 @@ def build_status_source(filename, info, base_url):
     }
 
 def write_status_api(schedule_map, shop_count, metadata, base_url, output_dir, last_updated):
-    """Write api/status, the only place that carries the build timestamp."""
+    """api/status を書き出す。生成した日時を含めるのは、このファイルだけである。"""
     dates = sorted(schedule_map.keys())
     global_sources = []
     if isinstance(metadata, dict):
@@ -483,7 +483,6 @@ def write_status_api(schedule_map, shop_count, metadata, base_url, output_dir, l
     }, os.path.join(output_dir, "api/status"))
 
 def generator(cafeteria_dir, kitchen_cars_path, master_path, output_dir, kitchen_cars_archive, base_url, extra_dir=None):
-    # Use JST for all time-based logic and timestamps
     now_jst = datetime.now(JST)
     today_str = now_jst.strftime("%Y-%m-%d")
     last_updated = now_jst.isoformat()
@@ -491,7 +490,7 @@ def generator(cafeteria_dir, kitchen_cars_path, master_path, output_dir, kitchen
 
     cafeteria_master_map, kitchen_car_master_map, facilities = load_master(master_path)
 
-    # Load metadata for PDF URLs from the new public/daily location
+    # 取得した PDF のメタデータ（更新日時など）を、出力先の daily/ から読む
     metadata = load_json(os.path.join(output_dir, "daily/.metadata.json"))
 
     scraped = load_json(kitchen_cars_path)
@@ -501,8 +500,8 @@ def generator(cafeteria_dir, kitchen_cars_path, master_path, output_dir, kitchen
     if isinstance(past_archive, dict):
         past_archive = []
 
-    # The archive is the only record of what actually happened, so it is written
-    # back here and committed to main by the daily workflow.
+    # 実際に何があったかの記録はアーカイブにしか残らないので、ここで書き戻す。
+    # 毎朝のワークフローが、これを main にコミットする。
     kitchen_car_schedules = merge_kitchen_car_archive(past_archive, scraped, today_str)
     save_json(kitchen_car_schedules, kitchen_cars_archive)
 

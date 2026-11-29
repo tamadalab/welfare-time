@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail a site update if previously published past cafeteria records disappear."""
+"""以前に公開した過去の食堂の記録が消えていたら、サイトの更新を失敗させる。"""
 
 import argparse
 from collections import Counter
@@ -46,10 +46,10 @@ def find_missing(
     current: dict[str, Counter[ShopRecord]],
     today: date,
 ) -> list[tuple[str, ShopRecord, int]]:
-    """Return the past records of `previous` that `current` no longer has.
+    """`previous` にある過去の記録のうち、`current` からなくなったものを返す。
 
-    Only days before `today` are checked: today and later days are still
-    changing, so the source may legitimately add, drop or change them.
+    調べるのは `today` より前の日だけである。今日以降はまだ変わりうるので、
+    取得元が記録を加えたり、消したり、変えたりしても正当だからである。
     """
     missing = []
     for date_str, old_shops in sorted(previous.items()):

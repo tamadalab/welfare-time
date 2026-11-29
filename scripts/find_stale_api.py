@@ -1,19 +1,18 @@
-"""Find API files that are deployed but no longer generated.
+"""gh-pages で配信しているが、今は生成されなくなった API のファイルを一覧する。
 
-The gh-pages branch accumulates files forever: Hugo copies static/api into
-public/ but never removes files that a previous build produced. Renaming a
-shop id therefore leaves the old file behind, still served over HTTP but
-referenced by nothing.
+毎朝のデプロイは public/api を削除して作り直すので、生成されなくなったファイルは、
+次のデプロイで配信されなくなる。店舗の ID を変えたときなどに、どのファイルが
+消えるかを事前に確かめるために使う。
 
-The generated output is the only authority on what should exist, so run
-`just generate` first and compare its output against the deployed branch:
+あるべきファイルを決めるのは生成結果だけなので、先に `just generate` を実行し、
+その出力と、デプロイ済みのブランチを比べる。
 
     just generate
     python3 scripts/find_stale_api.py
 
-Note that a file being stale is a property of the *current* data. Restoring
-archived data (data/kitchen_cars_past.json) brings shops back into the
-generated set, so always regenerate before trusting the result.
+どのファイルが古いかは、*今の* データで決まる。アーカイブ
+（data/kitchen_cars_past.json）を戻すと、店舗が生成結果に戻るので、
+結果を信じる前に、必ず生成し直す。
 """
 
 import argparse
@@ -23,7 +22,7 @@ import sys
 
 
 def deployed_files(branch, prefix):
-    """List files under prefix on the given git branch."""
+    """指定した git のブランチで、prefix の下にあるファイルを一覧する。"""
     out = subprocess.run(
         ["git", "ls-tree", "-r", "--name-only", "-z", branch, prefix],
         capture_output=True, check=True,
@@ -32,7 +31,7 @@ def deployed_files(branch, prefix):
 
 
 def generated_files(output_dir, prefix):
-    """List files under output_dir/prefix, as paths relative to output_dir."""
+    """output_dir/prefix の下にあるファイルを、output_dir からの相対パスで一覧する。"""
     results = set()
     for root, _, files in os.walk(os.path.join(output_dir, prefix)):
         for name in files:
