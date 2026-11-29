@@ -1,0 +1,7 @@
+{{- /*
+  Bootstrap Icons のアイコンを、本文の中に表示する。
+  name はアイコンの名前（bi- を除いた部分）、label は読み上げで伝える名前である。
+  例：{{< icon name="box-arrow-up-right" label="外部リンク" >}}
+*/ -}}
+<i class="bi bi-{{ .Get "name" }}" role="img" aria-label="{{ .Get "label" }}"></i>
+{{- /* 末尾の改行を出すと、アイコンの後ろに余計な空白が入るので、出さない */ -}}
