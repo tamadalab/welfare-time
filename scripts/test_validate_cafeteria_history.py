@@ -127,4 +127,4 @@ if __name__ == "__main__":
         test_validate_cafeteria_history()
     except Exception as e:
         print(f"Test failed: {e}")
-        exit(1)
+        sys.exit(1)

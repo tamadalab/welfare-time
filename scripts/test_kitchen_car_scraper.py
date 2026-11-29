@@ -5,7 +5,10 @@ import sys
 import argparse
 from datetime import date
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT_DIR = os.path.dirname(SCRIPTS_DIR)
+
+sys.path.insert(0, SCRIPTS_DIR)
 from scrape_kitchen_cars import infer_date
 
 # 定期出店の年を補う基準日。フィクスチャの「次回出店」はこの日を基準に書いている
@@ -14,7 +17,7 @@ TODAY = "2026-09-27"
 def run_scraper(input_html, output_json):
     # テストを起動したインタプリタで実行する。python3 を直に指定すると、
     # 仮想環境から実行したときに bs4 が見つからず落ちる。
-    subprocess.run([sys.executable, "scripts/scrape_kitchen_cars.py", input_html, output_json,
+    subprocess.run([sys.executable, os.path.join(SCRIPTS_DIR, "scrape_kitchen_cars.py"), input_html, output_json,
                     "--today", TODAY], check=True)
     with open(output_json, "r", encoding="utf-8") as f:
         return json.load(f)
@@ -110,10 +113,13 @@ def test_kitchen_car_scraper(sample_html, empty_html, output_json):
     print(f"Regression test passed: {expected_count} entries, id/name split, dedup and fallbacks.")
 
 if __name__ == "__main__":
+    dest_sample = os.path.join(ROOT_DIR, "testdata", "kitchen_cars_sample.html")
+    dest_empty = os.path.join(ROOT_DIR, "testdata", "kitchen_cars_empty.html")
+    dest_json = os.path.join(ROOT_DIR, "tmp", "test_kitchen_cars.json")
     parser = argparse.ArgumentParser()
-    parser.add_argument("--html", default="testdata/kitchen_cars_sample.html", help="Path to input HTML")
-    parser.add_argument("--empty-html", default="testdata/kitchen_cars_empty.html", help="Path to HTML without entries")
-    parser.add_argument("--output", default="tmp/test_kitchen_cars.json", help="Path to output JSON")
+    parser.add_argument("--html", default=dest_sample, help="Path to input HTML")
+    parser.add_argument("--empty-html", default=dest_empty, help="Path to HTML without entries")
+    parser.add_argument("--output", default=dest_json, help="Path to output JSON")
     args = parser.parse_args()
 
     # Ensure output directory exists
@@ -123,4 +129,4 @@ if __name__ == "__main__":
         test_kitchen_car_scraper(args.html, args.empty_html, args.output)
     except Exception as e:
         print(f"Test failed: {e}")
-        exit(1)
+        sys.exit(1)

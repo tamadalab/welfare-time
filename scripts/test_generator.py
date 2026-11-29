@@ -7,6 +7,8 @@ from generator import (merge_kitchen_car_archive, add_cafeteria_schedules,
                        load_extra_schedules, add_extra_schedules, build_status_source)
 
 TODAY = "2026-08-04"
+SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+ROOT_DIR = os.path.dirname(SCRIPTS_DIR)
 
 def entry(shop_id, date, business_hours="11:00〜17:00"):
     return {
@@ -238,9 +240,9 @@ def test_status_sources():
 if __name__ == "__main__":
     try:
         test_merge_kitchen_car_archive()
-        test_unresolved_shops(os.path.join("tmp", "test_generator_cafeterias"))
-        test_extra_schedules(os.path.join("tmp", "test_generator_extra"))
+        test_unresolved_shops(os.path.join(ROOT_DIR, "tmp", "test_generator_cafeterias"))
+        test_extra_schedules(os.path.join(ROOT_DIR, "tmp", "test_generator_extra"))
         test_status_sources()
     except Exception as e:
         print(f"Test failed: {e}")
-        exit(1)
+        sys.exit(1)
