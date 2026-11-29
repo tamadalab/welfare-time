@@ -34,7 +34,7 @@ all: css generate
 help:
     @{{ just_executable() }} --justfile {{ justfile() }} --list --unsorted
 
-# 1. Fetching
+# 1. 取得
 
 # 大学サイトから食堂のPDFを取得する
 fetch_pdf:
@@ -48,7 +48,7 @@ fetch_kitchencar:
     @mkdir -p {{ KITCHEN_CARS_SRC }}
     {{ PYTHON }} {{ SCRIPTS_DIR }}/fetch_kitchen_cars.py -o {{ KITCHEN_CARS_RAW }}
 
-# 2. Parsing
+# 2. 解析
 # just には make のようなファイルの依存関係がないため、元のファイルが出力より
 # 新しいときだけ処理し直す判定をシェルで行う。
 
@@ -83,7 +83,7 @@ parse_kitchencar:
         {{ PYTHON }} {{ SCRIPTS_DIR }}/scrape_kitchen_cars.py "$raw" "$json"
     fi
 
-# 3. Generating
+# 3. 生成
 
 # 解析結果を統合してAPIを生成する
 generate: parse_pdf parse_kitchencar
@@ -116,7 +116,7 @@ build_html: css
 serve:
     HUGO_PARAMS_CODEUPDATED='{{ CODE_UPDATED }}' HUGO_PARAMS_CODEBUILD='{{ CODE_BUILD }}' hugo server
 
-# 4. Container
+# 4. コンテナ
 # リポジトリをマウントし、コンテナの中で生成して hugo server を起動する（Containerfile を参照）。
 # ポートは 1313 に固定する。Hugo のライブリロードがこのポートにつなぐため。
 
@@ -132,7 +132,7 @@ start:
 stop:
     {{ CONTAINER }} stop {{ CONTAINER_NAME }}
 
-# Utilities
+# そのほかの道具
 
 # 生成したファイルを削除する（追跡対象のアーカイブとPDFは残す）
 clean:

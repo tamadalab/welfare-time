@@ -47,18 +47,18 @@ def parse_pdf_to_json(input_path, output_path=None):
                         cell_val = str(schedule_cells[idx] or "")
 
                         if cell_val and cell_val != "×":
-                            # Extract potential weekday-specific hours from pdf_hours
-                            # Example: "平日 11:00~19:00 土 11:00~14:00" or "平日 8:00~19:00 水 8:00~18:00 土 8:00~17:00"
+                            # 営業時間の欄（pdf_hours）から、曜日ごとの営業時間を取り出す。
+                            # 例："平日 11:00~19:00 土 11:00~14:00"、"平日 8:00~19:00 水 8:00~18:00 土 8:00~17:00"
                             weekday_hours = pdf_hours.replace("：", ":")
 
                             current_hours = ""
-                            day_of_week = date_val.weekday() # 0=Mon, 2=Wed, 5=Sat
+                            day_of_week = date_val.weekday() # 0 が月曜日、2 が水曜日、5 が土曜日
 
-                            if day_of_week == 5: # Saturday
+                            if day_of_week == 5: # 土曜日
                                 sat_match = re.search(r"土\s*(\d{1,2}:\d{2})\s*[～~]\s*(\d{1,2}:\d{2})", weekday_hours)
                                 if sat_match:
                                     current_hours = f"{sat_match.group(1)}~{sat_match.group(2)}"
-                            elif day_of_week == 2: # Wednesday
+                            elif day_of_week == 2: # 水曜日
                                 wed_match = re.search(r"水\s*(\d{1,2}:\d{2})\s*[～~]\s*(\d{1,2}:\d{2})", weekday_hours)
                                 if wed_match:
                                     current_hours = f"{wed_match.group(1)}~{wed_match.group(2)}"

@@ -28,7 +28,7 @@ let master = null;
 // 描画したカードの id を並び順に持つ。マップで先頭に移したカードを元の順に戻すのに使う。
 let renderedCardIds = [];
 
-// Path detection
+// 表示中のページがマップかどうか。マップでは一覧の形でカードを並べる
 const currentPath = window.location.pathname.replace(/\/$/, '');
 const isMapPage = currentPath.endsWith('/map') || currentPath.endsWith('/map/index.html') || currentPath.endsWith('/map.html');
 
@@ -216,7 +216,7 @@ async function fetchData() {
             }
             categories.push(KITCHEN_CAR_CATEGORY);
 
-            // Initialize Filter and Sort Modules
+            // 絞り込みと並び替えの状態を読み、モーダルを準備する
             Filter.load();
             Sort.load();
             // 絞り込みや並び替えで描き直したときは、マップの強調をカーソルの位置に合わせ直す
@@ -364,13 +364,13 @@ function render(onRendered) {
     let allShops = currentData.facilities;
     const targetDateStr = getTargetDateStr();
 
-    // Helper to get status label for filter and sort
+    // 絞り込みと並び替えで使う、店舗の営業状態のラベル
     const getLabel = (s) => getShopStatus(s.start_time, s.end_time, targetDateStr).label;
 
-    // 1. Filter
+    // 1. 絞り込む
     allShops = allShops.filter(s => Filter.match(s, getLabel(s), LABEL_NOW_OPEN));
 
-    // 2. Sort
+    // 2. 並べる
     allShops = Sort.sort(allShops, getLabel, LABEL_NOW_OPEN);
 
     renderedCardIds = allShops.map(shop => 'card-' + shop.id);
@@ -399,7 +399,7 @@ function renderProvenance(sources, statusSources) {
 
     let html = '';
 
-    // 1. General Welfare Info Source
+    // 1. 大学の学食・施設情報のページ
     html += `
         <a href="https://www.kyoto-su.ac.jp/campus/welfare/" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-sm text-slate-600 dark:text-slate-300 transition-colors" target="_blank">
             <i class="bi bi-info-circle text-ksu dark:text-blue-400"></i>
@@ -408,7 +408,7 @@ function renderProvenance(sources, statusSources) {
         </a>
     `;
 
-    // 2. Kitchen Car Official Source
+    // 2. キッチンカーの出店予定のページ
     html += `
         <a href="https://schedule.mellow.jp/ss_web/markets/KqTl8N" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-sm text-slate-600 dark:text-slate-300 transition-colors" target="_blank">
             <i class="bi bi-truck text-ksu dark:text-blue-400"></i>
@@ -417,7 +417,7 @@ function renderProvenance(sources, statusSources) {
         </a>
     `;
 
-    // 3. Cafeteria PDF Sources
+    // 3. その日の食堂の営業カレンダー（PDF）
     if (sources && sources.length > 0) {
         html += sources.map(s => {
             const info = (statusSources || []).find(g => g.name === s.name);
@@ -440,7 +440,7 @@ function renderProvenance(sources, statusSources) {
     sourceLinks.innerHTML = html;
 }
 
-// --- Theme Switcher ---
+// --- テーマの切り替え ---
 // テーマの最初の適用（<html> に dark クラスを付ける処理）は theme.js が <head> で行う。
 // ここでは、ボタンのアイコンの切り替えと、クリック時の処理だけを行う。
 const themeBtn = document.getElementById('btn-theme');
@@ -461,11 +461,11 @@ if (themeBtn) {
     };
 }
 
-// --- Reload Button ---
+// --- 再読み込みのボタン ---
 // ヘッダーとスマートフォンの操作バーに1つずつある
 document.querySelectorAll('[data-action="reload"]').forEach(btn => btn.addEventListener('click', reloadPage));
 
-// --- Map Logic ---
+// --- マップ ---
 const IMAGE_WIDTH = 1019, IMAGE_HEIGHT = 747;
 // 強調表示で、対象外のカードとマップの画像を薄くするクラス。style を直接書き換えず、クラスの付け外しで表す。
 const DIMMED_CARD_CLASS = 'opacity-30';
@@ -652,7 +652,7 @@ function initMapInteractions() {
 window.addEventListener('resize', updateOverlay);
 document.querySelector('#map-wrapper img')?.addEventListener('load', updateOverlay);
 
-// --- Initialization ---
+// --- 初期化 ---
 const targetDateStr = getTargetDateStr();
 document.querySelectorAll('nav a').forEach(a => {
     const url = new URL(a.href, window.location.origin);

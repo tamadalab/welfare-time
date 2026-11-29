@@ -35,7 +35,6 @@ if __name__ == "__main__":
     parser.add_argument("--output", default=dest_json, help="Path to output JSON")
     args = parser.parse_args()
 
-    # Ensure output directory exists
     os.makedirs(os.path.dirname(args.output), exist_ok=True)
 
     try:
