@@ -68,11 +68,18 @@ npm ci
 ### ローカルでの確認
 
 ```bash
+just fetch_kitchencar # 省略可能
 just generate
 just serve
 ```
 
-`just serve` は Hugo の開発サーバーを起動します（<http://localhost:1313/welfare-time/>）。
+- `just fetch_kitchencar` は、キッチンカーのページを取得し、その内容を `data/kitchencars/raw.html` に保存します。
+なお、`data/kitchencars/raw.html` はリポジトリには保存されません。
+実行には、Playwright と Chromium が必要です。
+- `just generate` はリポジトリにある食堂の PDF とキッチンカーのアーカイブから API を作り、キッチンカー情報の取得は行いません。
+このコマンドでは最初に、キッチンカーページの内容から、キッチンカーのアーカイブ（`data/kitchen_cars_past.json`）を更新します。
+`raw.html` が存在しないときは、警告を出力し、既存のアーカイブ情報を用います。
+- `just serve` は Hugo の開発サーバーを起動します（<http://localhost:1313/welfare-time/>）。
 
 ### コンテナでの確認
 
