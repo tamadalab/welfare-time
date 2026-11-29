@@ -2,7 +2,7 @@
     <!-- Brand -->
     <a href="{{ "" | relURL }}" class="flex items-center gap-2 group shrink-0">
         {{ with .Site.Params.brand_icon }}
-        <img src="{{ . | relURL }}" alt="Logo" class="w-8 h-8 transition-transform group-hover:scale-110">
+        <img src="{{ . | relURL }}" alt="" class="w-8 h-8 transition-transform group-hover:scale-110">
         {{ end }}
         <span class="font-black text-xl tracking-tighter text-ksu dark:text-blue-400">{{ .Site.Title }}</span>
     </a>
@@ -12,13 +12,13 @@
         <!-- Tools -->
         <!-- スマートフォンの幅では隠し、画面の下の操作バー（partials/action_bar.html）に同じボタンを出す -->
         <div class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 rounded-full p-1 mr-2 shrink-0">
-            <button type="button" data-action="reload" class="p-2 hover:bg-white dark:hover:bg-slate-700 rounded-full transition-all text-slate-600 dark:text-slate-400 hover:text-ksu dark:hover:text-blue-400" title="更新">
+            <button type="button" data-action="reload" class="p-2 hover:bg-white dark:hover:bg-slate-700 rounded-full transition-all text-slate-600 dark:text-slate-400 hover:text-ksu dark:hover:text-blue-400" title="更新" aria-label="更新">
                 <i class="bi bi-arrow-clockwise"></i>
             </button>
-            <button type="button" data-modal-open="filterModal" class="p-2 hover:bg-white dark:hover:bg-slate-700 rounded-full transition-all text-slate-600 dark:text-slate-400 hover:text-ksu dark:hover:text-blue-400" title="表示フィルタ">
+            <button type="button" data-modal-open="filterModal" class="p-2 hover:bg-white dark:hover:bg-slate-700 rounded-full transition-all text-slate-600 dark:text-slate-400 hover:text-ksu dark:hover:text-blue-400" title="表示フィルタ" aria-label="表示フィルタ">
                 <i class="bi bi-funnel"></i>
             </button>
-            <button type="button" data-modal-open="sortModal" class="p-2 hover:bg-white dark:hover:bg-slate-700 rounded-full transition-all text-slate-600 dark:text-slate-400 hover:text-ksu dark:hover:text-blue-400" title="並び替え">
+            <button type="button" data-modal-open="sortModal" class="p-2 hover:bg-white dark:hover:bg-slate-700 rounded-full transition-all text-slate-600 dark:text-slate-400 hover:text-ksu dark:hover:text-blue-400" title="並び替え" aria-label="並び替え">
                 <i class="bi bi-sort-down"></i>
             </button>
         </div>
@@ -28,14 +28,14 @@
         <!-- Links -->
         <div class="flex items-center gap-1 md:gap-2 shrink-0">
             {{ range .Site.Menus.main }}
-            <a href="{{ .URL | relURL }}" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium transition-all hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-ksu dark:hover:text-blue-400 whitespace-nowrap">
+            <a href="{{ .URL | relURL }}" aria-label="{{ .Name }}" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium transition-all hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-ksu dark:hover:text-blue-400 whitespace-nowrap">
                 <i class="bi {{ .Params.icon }}"></i>
                 <span class="hidden sm:inline">{{ .Name }}</span>
             </a>
             {{ end }}
         </div>
 
-        <button id="btn-theme" class="p-2 ml-1 md:ml-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-all shrink-0" title="テーマ切り替え">
+        <button type="button" id="btn-theme" class="p-2 ml-1 md:ml-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-all shrink-0" title="テーマ切り替え" aria-label="テーマ切り替え">
             <i class="bi bi-moon-fill"></i>
         </button>
     </div>
