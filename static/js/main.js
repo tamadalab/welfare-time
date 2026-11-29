@@ -403,7 +403,7 @@ function renderProvenance(sources, statusSources) {
     html += `
         <a href="https://www.kyoto-su.ac.jp/campus/welfare/" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-sm text-slate-600 dark:text-slate-300 transition-colors" target="_blank">
             <i class="bi bi-info-circle text-ksu dark:text-blue-400"></i>
-            <span class="flex-1 text-truncate">学食・施設情報（京都産業大学）</span>
+            <span class="flex-1 truncate">学食・施設情報（京都産業大学）</span>
             <i class="bi bi-box-arrow-up-right text-[10px]"></i>
         </a>
     `;
@@ -412,7 +412,7 @@ function renderProvenance(sources, statusSources) {
     html += `
         <a href="https://schedule.mellow.jp/ss_web/markets/KqTl8N" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-sm text-slate-600 dark:text-slate-300 transition-colors" target="_blank">
             <i class="bi bi-truck text-ksu dark:text-blue-400"></i>
-            <span class="flex-1 text-truncate">キッチンカー営業情報（Mellow）</span>
+            <span class="flex-1 truncate">キッチンカー営業情報（Mellow）</span>
             <i class="bi bi-box-arrow-up-right text-[10px]"></i>
         </a>
     `;
@@ -428,7 +428,7 @@ function renderProvenance(sources, statusSources) {
             <a href="${escapeHtml(s.url)}" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-sm text-slate-600 dark:text-slate-300 transition-colors" target="_blank">
                 <i class="bi bi-file-pdf text-red-500"></i>
                 <span class="flex-1 min-w-0">
-                    <span class="block text-truncate">学食営業カレンダー（${escapeHtml(s.name)}）</span>
+                    <span class="block truncate">学食営業カレンダー（${escapeHtml(s.name)}）</span>
                     ${modified ? `<span class="block text-xs text-slate-400 dark:text-slate-500">大学サイトでの更新：${escapeHtml(modified)}</span>` : ''}
                 </span>
                 <i class="bi bi-box-arrow-up-right text-[10px]"></i>
