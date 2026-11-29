@@ -89,21 +89,21 @@ def scrape_kitchen_cars(input_path, output_path, today=None):
         # 店舗名: card-title
         name_el = item.find("div", class_="card-title")
         name = name_el.get_text(strip=True) if name_el else "不明"
-        
+
         # テキスト要素リスト
         text_elements = item.find_all("div", class_="card-text")
-        
+
         # メニュー: 1番目の card-text
         menu = text_elements[0].get_text(strip=True) if len(text_elements) > 0 else ""
-        
+
         # 時間: 2番目の card-text
         time_text = text_elements[1].get_text(strip=True) if len(text_elements) > 1 else "00:00~00:00"
-        
+
         # URL (href 属性)
         url = item.get("href", "")
         if url and not url.startswith("http"):
             url = "https://schedule.mellow.jp" + url
-        
+
         time_match = re.search(r"(\d{1,2}:\d{2})\s*[〜~～]\s*(\d{1,2}:\d{2})", time_text)
         start, end = time_match.groups() if time_match else ("00:00", "00:00")
         shop_name = squash_name(name)
