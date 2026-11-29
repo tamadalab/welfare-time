@@ -73,8 +73,10 @@ parse_kitchencar:
     raw="{{ KITCHEN_CARS_RAW }}"
     json="{{ KITCHEN_CARS_JSON }}"
     if [ ! -e "$raw" ]; then
-        echo "$raw がありません。先に just fetch_kitchencar を実行してください。" >&2
-        exit 1
+        echo "警告: $raw がないため、キッチンカーのページの解析を省略します。" >&2
+        echo "キッチンカーは {{ DATA_DIR }}/kitchen_cars_past.json のデータだけを使います。" >&2
+        echo "最新の出店情報を使うときは、先に just fetch_kitchencar を実行してください。" >&2
+        exit 0
     fi
     if [ ! -e "$json" ] || [ "$raw" -nt "$json" ]; then
         echo "{{ PYTHON }} {{ SCRIPTS_DIR }}/scrape_kitchen_cars.py $raw $json"
