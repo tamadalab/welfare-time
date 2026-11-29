@@ -146,6 +146,8 @@ just PYTHON=/path/to/venv/bin/python test
 | --- | --- |
 | `/api/schedule/today` | 当日の営業情報。`tomorrow`, `yesterday` も利用可能 |
 | `/api/schedule/YYYY-MM-DD` | 指定日の営業情報 |
+| `/api/schedule/week` | 今週（月曜日から日曜日まで）の営業情報 |
+| `/api/schedule/weeks/{n}` | `n` 週後の営業情報（0 が今週、1 が来週） |
 | `/api/shops` | 全店舗のマスター情報と営業スケジュール履歴 |
 | `/api/shops/{shop-id}` | 指定店舗の営業日時の一覧 |
 | `/api/status` | データセット全体の更新状況と範囲 |
