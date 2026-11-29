@@ -24,25 +24,18 @@ def squash_field(x):
     return x
 
 def parse_pdf_to_json(input_path, output_path=None):
-    # PDFの更新日時を確認
-    if os.path.exists(input_path):
-        pdf_mtime = os.path.getmtime(input_path)
-    else:
+    # 入力ファイルの存在を確認する。
+    if not os.path.exists(input_path):
         raise FileNotFoundError(f"Input file not found: {input_path}")
-    
-    # 既にJSONが存在し、かつPDFの方が古い場合はスキップ
-    if output_path and os.path.exists(output_path) and os.path.getmtime(output_path) >= pdf_mtime:
-        print(f"Skipping (not modified): {input_path}")
-        return
 
     # ファイル名から年月を抽出
     match = re.search(r"(\d{4})_(\d{2})", Path(input_path).stem)
     if not match:
         raise ValueError(f"Could not extract year/month from filename: {input_path}")
-    
+
     year = int(match.group(1))
     month = int(match.group(2))
-    
+
     results = []
     _, last_day = calendar.monthrange(year, month)
     daysInMonth = [datetime(year, month, day) for day in range(1, last_day + 1)]
@@ -51,31 +44,31 @@ def parse_pdf_to_json(input_path, output_path=None):
         for page in pdf.pages:
             table = page.extract_table()
             if not table: continue
-            
+
             for row in table:
                 if len(row) < 5 or not row[0] or not str(row[0]).strip().isdigit():
                     continue
-                
+
                 row_cells = [squash_name(str(cell or "")) for cell in row]
-                
+
                 pdf_loc = squash_field(str(row_cells[1] or ""))
                 pdf_name = squash_name(str(row_cells[2] or ""))
                 pdf_hours = str(row_cells[3] or "")
-                
-                schedule_cells = row_cells[4:] 
-                
+
+                schedule_cells = row_cells[4:]
+
                 for idx, date_val in enumerate(daysInMonth):
                     if idx < len(schedule_cells):
                         cell_val = str(schedule_cells[idx] or "")
-                        
+
                         if cell_val and cell_val != "×":
                             # Extract potential weekday-specific hours from pdf_hours
                             # Example: "平日 11:00~19:00 土 11:00~14:00" or "平日 8:00~19:00 水 8:00~18:00 土 8:00~17:00"
                             weekday_hours = pdf_hours.replace("：", ":")
-                            
+
                             current_hours = ""
                             day_of_week = date_val.weekday() # 0=Mon, 2=Wed, 5=Sat
-                            
+
                             if day_of_week == 5: # Saturday
                                 sat_match = re.search(r"土\s*(\d{1,2}:\d{2})\s*[～~]\s*(\d{1,2}:\d{2})", weekday_hours)
                                 if sat_match:
@@ -84,7 +77,7 @@ def parse_pdf_to_json(input_path, output_path=None):
                                 wed_match = re.search(r"水\s*(\d{1,2}:\d{2})\s*[～~]\s*(\d{1,2}:\d{2})", weekday_hours)
                                 if wed_match:
                                     current_hours = f"{wed_match.group(1)}~{wed_match.group(2)}"
-                            
+
                             if not current_hours:
                                 # Default to "平日" (Weekday) or the first available time range
                                 weekday_match = re.search(r"(?:平日|月～金)\s*(\d{1,2}:\d{2})\s*[～~]\s*(\d{1,2}:\d{2})", weekday_hours)
@@ -95,16 +88,16 @@ def parse_pdf_to_json(input_path, output_path=None):
                                     first_match = re.search(r"(\d{1,2}:\d{2})\s*[～~]\s*(\d{1,2}:\d{2})", weekday_hours)
                                     if first_match:
                                         current_hours = f"{first_match.group(1)}~{first_match.group(2)}"
-                            
+
                             h_match = re.search(r"(\d{1,2}:\d{2})\s*[～~]\s*(\d{1,2}:\d{2})", current_hours)
                             default_start, default_end = h_match.groups() if h_match else ("00:00", "00:00")
-                            
+
                             specific_match = re.search(r"(\d{1,2}[:：]\d{2})\s*[|]\s*(\d{1,2}[:：]\d{2})", cell_val.replace("：", ":"))
                             start, end = (specific_match.group(1), specific_match.group(2)) if specific_match else (default_start, default_end)
-                            
+
                             note = cell_val.replace("○", "").replace(start, "").replace(end, "").replace("|", "").replace("\\n", " ").strip()
                             note = re.sub(r"\d{1,2}[:：]\d{2}", "", note).strip()
-                            
+
                             results.append({
                                 "name": pdf_name,
                                 "location": pdf_loc,
@@ -128,5 +121,5 @@ if __name__ == "__main__":
     parser.add_argument("input", help="Input PDF path")
     parser.add_argument("-o", "--output", help="Output JSON path (optional)")
     args = parser.parse_args()
-    
+
     parse_pdf_to_json(args.input, args.output)
