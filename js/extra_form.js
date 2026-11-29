@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return errors;
     }
 
-    // --- JSON ---
+    // --- JSON の組み立て ---
     function buildEntries(v, rows) {
         return rows.map(r => {
             const e = { id: v.id, name: v.name, date: r.date, location: v.location, category: v.category };

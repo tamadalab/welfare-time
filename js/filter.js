@@ -1,15 +1,15 @@
 /**
- * Filter Management Module
+ * 表示の絞り込み（カテゴリと、営業中のみ）を扱う。状態は localStorage に保存する。
  */
 
 const Filter = {
     state: {
-        categories: [], // Selected category names
+        categories: [], // 表示するカテゴリの名前
         openOnly: false
     },
 
     /**
-     * Load state from localStorage
+     * 絞り込みの状態を localStorage から読む。
      */
     load() {
         const saved = localStorage.getItem('welfare-time-filter-state');
@@ -23,28 +23,28 @@ const Filter = {
     },
 
     /**
-     * Save state to localStorage
+     * 絞り込みの状態を localStorage に保存する。
      */
     save() {
         localStorage.setItem('welfare-time-filter-state', JSON.stringify(this.state));
     },
 
     /**
-     * Initialize filters UI
-     * @param {Array} allCategories - List of all available categories
-     * @param {Function} onUpdate - Callback when filters change
+     * 絞り込みのモーダルの中身を作る。
+     * @param {Array} allCategories - すべてのカテゴリの名前
+     * @param {Function} onUpdate - 絞り込みが変わったときに呼ぶ関数
      */
     initUI(allCategories, onUpdate) {
         const body = document.getElementById('filter-options-body');
         if (!body) return;
         body.innerHTML = '';
 
-        // If state is uninitialized, check everything by default
+        // 選んだカテゴリが1つもないとき（初めて開いたときなど）は、すべてを選ぶ
         if (this.state.categories.length === 0) {
             this.state.categories = [...allCategories];
         }
 
-        // 1. Open Only Toggle
+        // 1. 営業中のみ表示する
         const divOpen = document.createElement('div');
         divOpen.className = 'flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors border-b border-slate-100 dark:border-slate-700 mb-2';
         divOpen.innerHTML = `
@@ -58,7 +58,7 @@ const Filter = {
             onUpdate();
         });
 
-        // 2. Category Filters
+        // 2. カテゴリごとのチェックボックス
         allCategories.forEach(cat => {
             const isChecked = this.state.categories.includes(cat);
             const div = document.createElement('div');
@@ -79,14 +79,14 @@ const Filter = {
             });
         });
 
-        // 3. Reset Button
+        // 3. リセットのボタン
         const resetBtn = document.getElementById('reset-filter');
         if (resetBtn) {
             resetBtn.onclick = () => {
                 this.state.categories = [...allCategories];
                 this.state.openOnly = false;
                 this.save();
-                // Update UI and trigger update
+                // チェックボックスを作り直してから、表示を更新する
                 this.initUI(allCategories, onUpdate);
                 onUpdate();
             };
@@ -94,10 +94,10 @@ const Filter = {
     },
 
     /**
-     * Check if a shop passes the filters
+     * 店舗が絞り込みの条件に合うかを返す。
      * @param {Object} shop 
-     * @param {string} statusLabel - Current status of the shop
-     * @param {string} openLabel - Constant for 'Open' label
+     * @param {string} statusLabel - 店舗の今の営業状態のラベル
+     * @param {string} openLabel - 営業中を表すラベル
      * @returns {boolean}
      */
     match(shop, statusLabel, openLabel) {

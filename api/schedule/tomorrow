@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-30",
+  "date": "2026-12-01",
   "timezone": "JST",
   "facilities": [
     {
@@ -255,11 +255,11 @@
       "note": ""
     },
     {
-      "id": "dqSe1b",
-      "name": "メロンパンみのり",
-      "url": "https://schedule.mellow.jp/ss_web/shops/dqSe1b",
+      "id": "V2Sbq5",
+      "name": "kaka男cafe",
+      "url": "https://schedule.mellow.jp/ss_web/shops/V2Sbq5",
       "image_url": "",
-      "headline": "メロンパンみのり",
+      "headline": "ハムツナピザ",
       "location": "大学内指定場所",
       "google_map": "",
       "category": "キッチンカー",
@@ -269,11 +269,11 @@
       "note": ""
     },
     {
-      "id": "2ZSvWJ",
-      "name": "Xingfukitchen",
-      "url": "https://schedule.mellow.jp/ss_web/shops/2ZSvWJ",
+      "id": "aASDGZ",
+      "name": "ホーのおうち",
+      "url": "https://schedule.mellow.jp/ss_web/shops/aASDGZ",
       "image_url": "",
-      "headline": "タルタル唐揚げ",
+      "headline": "ホーの唐揚げランチ",
       "location": "大学内指定場所",
       "google_map": "",
       "category": "キッチンカー",
@@ -327,8 +327,8 @@
   ],
   "sources": [
     {
-      "name": "2026_11.pdf",
-      "url": "https://tamadalab.github.io/welfare-time/daily/2026_11.pdf"
+      "name": "2026_12.pdf",
+      "url": "https://tamadalab.github.io/welfare-time/daily/2026_12.pdf"
     }
   ]
 }

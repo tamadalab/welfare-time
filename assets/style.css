@@ -1,9 +1,9 @@
 /**
- * Custom styles for Welfare TIME
- * Complementing Tailwind CSS
+ * Welfare TIME の独自スタイルシート
+ * Tailwind CSS を補います。
  */
 
-/* Map Interactions */
+/* マップの建物の領域。カーソルを合わせたり、カードを選んだりすると強調する */
 .building-area {
     position: absolute;
     cursor: pointer;
@@ -41,7 +41,7 @@
 .dark #xf .xf-primary { background: rgb(59 130 246); border-color: rgb(59 130 246); color: #fff; }
 .dark #xf .xf-view-off { background: rgb(30 41 59); color: rgb(203 213 225); }
 
-/* Custom Scrollbar for Horizontal Navbar on Mobile */
+/* スマートフォンの幅で横にスクロールするナビゲーションの、スクロールバーを隠す */
 .no-scrollbar::-webkit-scrollbar {
     display: none;
 }
@@ -50,7 +50,7 @@
     scrollbar-width: none;
 }
 
-/* Flatpickr dark mode overrides */
+/* ダークモードでの、カレンダー（flatpickr）の色 */
 .dark .flatpickr-calendar {
     background: #1e293b;
     border-color: #334155;
@@ -67,7 +67,7 @@
     background: #00387D;
     border-color: #00387D;
 }
-.dark .flatpickr-current-month, 
+.dark .flatpickr-current-month,
 .dark .flatpickr-month {
     color: #f1f5f9;
     fill: #f1f5f9;
@@ -76,12 +76,12 @@
     color: #94a3b8;
 }
 
-/* Map wrapper sticky behavior */
+/* PC の幅では、スクロールしても地図を画面に固定する */
 #map-wrapper {
     position: sticky;
-    top: 140px; /* Adjust based on header height, approx 96px */
+    top: 140px; /* ヘッダーの高さ（約124px）の下に、16px の余白をあけて固定する */
     transition: opacity 0.3s ease-in-out;
-    /* Ensure the container doesn't clip the sticky element */
+    /* 地図を独立したレイヤーで描画させ、スクロールするときの再描画を軽くする */
     will-change: transform;
 }
 
@@ -92,14 +92,7 @@
     }
 }
 
-/* Text truncate utilities if not handled by tailwind line-clamp */
-.text-truncate {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* Animations for Modals */
+/* モーダルを開くときのアニメーション */
 @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }

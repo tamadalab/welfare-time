@@ -28,7 +28,7 @@ let master = null;
 // 描画したカードの id を並び順に持つ。マップで先頭に移したカードを元の順に戻すのに使う。
 let renderedCardIds = [];
 
-// Path detection
+// 表示中のページがマップかどうか。マップでは一覧の形でカードを並べる
 const currentPath = window.location.pathname.replace(/\/$/, '');
 const isMapPage = currentPath.endsWith('/map') || currentPath.endsWith('/map/index.html') || currentPath.endsWith('/map.html');
 
@@ -163,10 +163,10 @@ async function fetchData() {
     const dateObj = new Date(Date.UTC(year, month - 1, day));
 
     const dayOfWeek = ['日', '月', '火', '水', '木', '金', '土'][dateObj.getUTCDay()];
-    
+
     updateElementText('current-date-display', `${targetDateStr} (${dayOfWeek})`);
     setElementDisplay('loading-overlay', 'flex');
-    
+
     const current = new Date(Date.UTC(year, month - 1, day));
 
     const prev = new Date(current);
@@ -174,7 +174,7 @@ async function fetchData() {
 
     const next = new Date(current);
     next.setUTCDate(next.getUTCDate() + 1);
-    
+
     // 日付の移動のボタンは、PC の日付ナビとスマートフォンの操作バーに1組ずつあるので、両方に設定する
     document.querySelectorAll('[data-action="prev-day"]').forEach(btn => {
         btn.onclick = () => window.location.search = "date=" + prev.toISOString().slice(0, 10);
@@ -197,11 +197,11 @@ async function fetchData() {
         if (masterRes.ok) master = await masterRes.json();
         // 情報元のモーダルで PDF の日付を出すのに使うので、先に読んでおく
         const status = statusRes.ok ? await statusRes.json() : null;
-        
+
         const shopGrid = document.getElementById('shop-grid');
         if (scheduleRes.ok) {
             currentData = await scheduleRes.json();
-            
+
             // カテゴリの一覧は、マスターに現れる順に並べ、キッチンカーは必ず最後に置く。
             // 表示フィルタの項目の順と、並び替えのカテゴリ順に使う。
             // マスターにキッチンカーの施設があっても途中に並ばないよう、集めるときは除いておく。
@@ -216,14 +216,14 @@ async function fetchData() {
             }
             categories.push(KITCHEN_CAR_CATEGORY);
 
-            // Initialize Filter and Sort Modules
+            // 絞り込みと並び替えの状態を読み、モーダルを準備する
             Filter.load();
             Sort.load();
             // 絞り込みや並び替えで描き直したときは、マップの強調をカーソルの位置に合わせ直す
             const rerender = () => render(isMapPage ? syncMapHighlight : undefined);
             Filter.initUI(categories, rerender);
             Sort.initUI(rerender, categories);
-            
+
             // マップの操作は、最初の描画が終わってから一度だけ初期化する。
             // イベントは一覧とマップに委譲するので、描き直すたびに初期化し直す必要はない。
             render(isMapPage ? initMapInteractions : undefined);
@@ -280,6 +280,9 @@ function buildCardHtml(shop, status, view) {
     const linkHtml = (shop.url && /^https?:\/\//.test(shop.url))
         ? `<a href="${escapeHtml(shop.url)}" target="_blank" class="absolute inset-0 z-10" aria-label="${name}の情報を開く"></a>`
         : '';
+    const linkIconHtml = linkHtml
+        ? `<i class="bi bi-box-arrow-up-right text-[10px] text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true"></i>`
+        : '';
     // 押せるカードだけを浮き上がらせ、リンクのないカードを押せるように見せない。
     // transition-all は、マップのページでカードを薄くする動きにも使うので、リンクの有無によらず付ける。
     const hoverClass = linkHtml
@@ -296,9 +299,12 @@ function buildCardHtml(shop, status, view) {
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black tracking-tight shrink-0 ${status.class}">${status.label}</span>
             </div>
-            <h3 class="font-black text-slate-900 dark:text-white mb-1 leading-tight line-clamp-2" title="${name}">${name}</h3>
+            <div class="flex items-start gap-1 mb-1">
+                <h3 class="font-black text-slate-900 dark:text-white min-w-0 leading-tight line-clamp-2" title="${name}">${name}</h3>
+                ${linkIconHtml.replace('shrink-0', 'shrink-0 mt-1')}
+            </div>
             ${headline ? `<p class="text-[10px] text-ksu dark:text-blue-400 font-bold line-clamp-1 mb-2">${headline}</p>` : ''}
-            
+
             <div class="mt-auto pt-2 border-t border-slate-50 dark:border-slate-700/50">
                 <div class="flex items-center justify-between gap-2 text-[10px] sm:text-[11px]">
                     <div class="flex items-center gap-1 text-slate-500 dark:text-slate-400 min-w-0">
@@ -311,7 +317,7 @@ function buildCardHtml(shop, status, view) {
                     </div>
                 </div>
             </div>
-            
+
             ${note ? `<div class="mt-2 p-1.5 bg-slate-50 dark:bg-slate-900/50 rounded text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed border border-slate-100 dark:border-slate-800">${note}</div>` : ''}
             ${linkHtml}
         </div>`;
@@ -323,6 +329,7 @@ function buildCardHtml(shop, status, view) {
                     <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 uppercase tracking-wider shrink-0">${category}</span>
                     ${temporaryBadge}
                     <h3 class="font-black text-slate-900 dark:text-white truncate" title="${name}">${name}</h3>
+                    ${linkIconHtml}
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black tracking-tight shrink-0 ${status.class}">${status.label}</span>
             </div>
@@ -353,17 +360,17 @@ function render(onRendered) {
     const grid = document.getElementById('shop-grid');
     if (!grid) return;
     grid.innerHTML = '';
-    
+
     let allShops = currentData.facilities;
     const targetDateStr = getTargetDateStr();
 
-    // Helper to get status label for filter and sort
+    // 絞り込みと並び替えで使う、店舗の営業状態のラベル
     const getLabel = (s) => getShopStatus(s.start_time, s.end_time, targetDateStr).label;
-    
-    // 1. Filter
+
+    // 1. 絞り込む
     allShops = allShops.filter(s => Filter.match(s, getLabel(s), LABEL_NOW_OPEN));
 
-    // 2. Sort
+    // 2. 並べる
     allShops = Sort.sort(allShops, getLabel, LABEL_NOW_OPEN);
 
     renderedCardIds = allShops.map(shop => 'card-' + shop.id);
@@ -391,26 +398,26 @@ function renderProvenance(sources, statusSources) {
     if (!sourceLinks) return;
 
     let html = '';
-    
-    // 1. General Welfare Info Source
+
+    // 1. 大学の学食・施設情報のページ
     html += `
         <a href="https://www.kyoto-su.ac.jp/campus/welfare/" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-sm text-slate-600 dark:text-slate-300 transition-colors" target="_blank">
             <i class="bi bi-info-circle text-ksu dark:text-blue-400"></i>
-            <span class="flex-1 text-truncate">学食・施設情報（京都産業大学）</span>
+            <span class="flex-1 truncate">学食・施設情報（京都産業大学）</span>
             <i class="bi bi-box-arrow-up-right text-[10px]"></i>
         </a>
     `;
 
-    // 2. Kitchen Car Official Source
+    // 2. キッチンカーの出店予定のページ
     html += `
         <a href="https://schedule.mellow.jp/ss_web/markets/KqTl8N" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-sm text-slate-600 dark:text-slate-300 transition-colors" target="_blank">
             <i class="bi bi-truck text-ksu dark:text-blue-400"></i>
-            <span class="flex-1 text-truncate">キッチンカー営業情報（Mellow）</span>
+            <span class="flex-1 truncate">キッチンカー営業情報（Mellow）</span>
             <i class="bi bi-box-arrow-up-right text-[10px]"></i>
         </a>
     `;
 
-    // 3. Cafeteria PDF Sources
+    // 3. その日の食堂の営業カレンダー（PDF）
     if (sources && sources.length > 0) {
         html += sources.map(s => {
             const info = (statusSources || []).find(g => g.name === s.name);
@@ -421,7 +428,7 @@ function renderProvenance(sources, statusSources) {
             <a href="${escapeHtml(s.url)}" class="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-sm text-slate-600 dark:text-slate-300 transition-colors" target="_blank">
                 <i class="bi bi-file-pdf text-red-500"></i>
                 <span class="flex-1 min-w-0">
-                    <span class="block text-truncate">学食営業カレンダー（${escapeHtml(s.name)}）</span>
+                    <span class="block truncate">学食営業カレンダー（${escapeHtml(s.name)}）</span>
                     ${modified ? `<span class="block text-xs text-slate-400 dark:text-slate-500">大学サイトでの更新：${escapeHtml(modified)}</span>` : ''}
                 </span>
                 <i class="bi bi-box-arrow-up-right text-[10px]"></i>
@@ -433,7 +440,7 @@ function renderProvenance(sources, statusSources) {
     sourceLinks.innerHTML = html;
 }
 
-// --- Theme Switcher ---
+// --- テーマの切り替え ---
 // テーマの最初の適用（<html> に dark クラスを付ける処理）は theme.js が <head> で行う。
 // ここでは、ボタンのアイコンの切り替えと、クリック時の処理だけを行う。
 const themeBtn = document.getElementById('btn-theme');
@@ -454,11 +461,11 @@ if (themeBtn) {
     };
 }
 
-// --- Reload Button ---
+// --- 再読み込みのボタン ---
 // ヘッダーとスマートフォンの操作バーに1つずつある
 document.querySelectorAll('[data-action="reload"]').forEach(btn => btn.addEventListener('click', reloadPage));
 
-// --- Map Logic ---
+// --- マップ ---
 const IMAGE_WIDTH = 1019, IMAGE_HEIGHT = 747;
 // 強調表示で、対象外のカードとマップの画像を薄くするクラス。style を直接書き換えず、クラスの付け外しで表す。
 const DIMMED_CARD_CLASS = 'opacity-30';
@@ -645,14 +652,14 @@ function initMapInteractions() {
 window.addEventListener('resize', updateOverlay);
 document.querySelector('#map-wrapper img')?.addEventListener('load', updateOverlay);
 
-// --- Initialization ---
+// --- 初期化 ---
 const targetDateStr = getTargetDateStr();
 document.querySelectorAll('nav a').forEach(a => {
     const url = new URL(a.href, window.location.origin);
     if (url.origin !== window.location.origin) return;
     url.searchParams.set('date', targetDateStr);
     a.href = url.toString();
-    
+
     const href = a.getAttribute('href').replace(/\/$/, '');
     const isHome = href === '' || href === `${BASE_PATH}`;
     const isMatch = (isHome && !isMapPage) ||
@@ -680,7 +687,7 @@ if (dateSelector && dateInput && typeof flatpickr === 'function') {
     dateSelector.addEventListener('click', (e) => {
         e.preventDefault();
         fp.open();
-    });    
+    });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
