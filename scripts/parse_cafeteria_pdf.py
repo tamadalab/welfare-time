@@ -3,25 +3,10 @@ import argparse
 import pdfplumber
 import re
 import calendar
-import unicodedata
 import os
 from datetime import datetime
 from pathlib import Path
-
-def squash_name(x):
-    if not isinstance(x, str): return ""
-    x = unicodedata.normalize("NFKC", x)
-    x = x.replace("(", "（").replace(")", "）")
-    x = re.sub(r"\s+", " ", x).strip()
-    return x
-
-def squash_field(x):
-    if not isinstance(x, str): return ""
-    x = unicodedata.normalize("NFKC", x)
-    x = re.sub(r"\s+", "", x)
-    x = x.replace("(", "（").replace(")", "）")
-    x = x.replace("~", "～")
-    return x
+import normalize
 
 def parse_pdf_to_json(input_path, output_path=None):
     # 入力ファイルの存在を確認する。
@@ -49,10 +34,10 @@ def parse_pdf_to_json(input_path, output_path=None):
                 if len(row) < 5 or not row[0] or not str(row[0]).strip().isdigit():
                     continue
 
-                row_cells = [squash_name(str(cell or "")) for cell in row]
+                row_cells = [normalize.squash_name(str(cell or "")) for cell in row]
 
-                pdf_loc = squash_field(str(row_cells[1] or ""))
-                pdf_name = squash_name(str(row_cells[2] or ""))
+                pdf_loc = normalize.squash_field(str(row_cells[1] or ""))
+                pdf_name = normalize.squash_name(str(row_cells[2] or ""))
                 pdf_hours = str(row_cells[3] or "")
 
                 schedule_cells = row_cells[4:]
@@ -102,10 +87,10 @@ def parse_pdf_to_json(input_path, output_path=None):
                                 "name": pdf_name,
                                 "location": pdf_loc,
                                 "date": date_val.strftime("%Y-%m-%d"),
-                                "start_time": squash_field(start),
-                                "end_time": squash_field(end),
+                                "start_time": normalize.squash_field(start),
+                                "end_time": normalize.squash_field(end),
                                 "business_hours": pdf_hours.replace("  ", " "),
-                                "note": squash_field(note)
+                                "note": normalize.squash_field(note)
                             })
 
     json_output = json.dumps(results, indent=2, ensure_ascii=False)
