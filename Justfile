@@ -138,14 +138,15 @@ stop:
 clean:
     rm -rf {{ CAFETERIAS_DIR }} {{ KITCHEN_CARS_SRC }} tmp
 
-# 食堂パーサ、キッチンカーのスクレイパー、generator のテストを実行する
+# scripts/test_*.py をすべて実行する。
 test:
     #!/usr/bin/env bash
     # 1つ落ちても残りを実行し、最後にまとめて失敗を返す。
     fail=0
-    for t in test_cafeteria_parser test_kitchen_car_scraper test_generator test_validate_cafeteria_history; do
-        echo "--- $t ---"
-        {{ PYTHON }} {{ SCRIPTS_DIR }}/$t.py || fail=1
+    shopt -s nullglob
+    for t in {{ SCRIPTS_DIR }}/test_*.py; do
+        echo "--- $(basename "$t" .py) ---"
+        {{ PYTHON }} "$t" || fail=1
     done
     if [ $fail -ne 0 ]; then echo "Some tests failed."; fi
     exit $fail
