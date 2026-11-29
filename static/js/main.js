@@ -280,6 +280,9 @@ function buildCardHtml(shop, status, view) {
     const linkHtml = (shop.url && /^https?:\/\//.test(shop.url))
         ? `<a href="${escapeHtml(shop.url)}" target="_blank" class="absolute inset-0 z-10" aria-label="${name}の情報を開く"></a>`
         : '';
+    const linkIconHtml = linkHtml
+        ? `<i class="bi bi-box-arrow-up-right text-[10px] text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true"></i>`
+        : '';
     // 押せるカードだけを浮き上がらせ、リンクのないカードを押せるように見せない。
     // transition-all は、マップのページでカードを薄くする動きにも使うので、リンクの有無によらず付ける。
     const hoverClass = linkHtml
@@ -296,7 +299,10 @@ function buildCardHtml(shop, status, view) {
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black tracking-tight shrink-0 ${status.class}">${status.label}</span>
             </div>
-            <h3 class="font-black text-slate-900 dark:text-white mb-1 leading-tight line-clamp-2" title="${name}">${name}</h3>
+            <div class="flex items-start gap-1 mb-1">
+                <h3 class="font-black text-slate-900 dark:text-white min-w-0 leading-tight line-clamp-2" title="${name}">${name}</h3>
+                ${linkIconHtml.replace('shrink-0', 'shrink-0 mt-1')}
+            </div>
             ${headline ? `<p class="text-[10px] text-ksu dark:text-blue-400 font-bold line-clamp-1 mb-2">${headline}</p>` : ''}
             
             <div class="mt-auto pt-2 border-t border-slate-50 dark:border-slate-700/50">
@@ -323,6 +329,7 @@ function buildCardHtml(shop, status, view) {
                     <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 uppercase tracking-wider shrink-0">${category}</span>
                     ${temporaryBadge}
                     <h3 class="font-black text-slate-900 dark:text-white truncate" title="${name}">${name}</h3>
+                    ${linkIconHtml}
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-black tracking-tight shrink-0 ${status.class}">${status.label}</span>
             </div>
