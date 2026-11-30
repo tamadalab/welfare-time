@@ -2044,5 +2044,16 @@
     "business_hours": "11:00〜17:00",
     "headline": "メロンパンみのり",
     "url": "https://schedule.mellow.jp/ss_web/shops/dqSe1b"
+  },
+  {
+    "id": "EpSrJN",
+    "name": "Lo Splendore",
+    "location": "",
+    "date": "2026-12-07",
+    "start_time": "11:00",
+    "end_time": "17:00",
+    "business_hours": "11:00〜17:00",
+    "headline": "生パスタ ペペロンチーノ",
+    "url": "https://schedule.mellow.jp/ss_web/shops/EpSrJN"
   }
 ]
