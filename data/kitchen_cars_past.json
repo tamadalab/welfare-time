@@ -1947,6 +1947,28 @@
     "url": "https://schedule.mellow.jp/ss_web/shops/XESDOr"
   },
   {
+    "id": "V2Sbq5",
+    "name": "kaka男cafe",
+    "location": "",
+    "date": "2026-12-08",
+    "start_time": "11:00",
+    "end_time": "17:00",
+    "business_hours": "11:00〜17:00",
+    "headline": "ハムツナピザ",
+    "url": "https://schedule.mellow.jp/ss_web/shops/V2Sbq5"
+  },
+  {
+    "id": "aASDGZ",
+    "name": "ホーのおうち",
+    "location": "",
+    "date": "2026-12-08",
+    "start_time": "11:00",
+    "end_time": "17:00",
+    "business_hours": "11:00〜17:00",
+    "headline": "ホーの唐揚げランチ",
+    "url": "https://schedule.mellow.jp/ss_web/shops/aASDGZ"
+  },
+  {
     "id": "dqSeXG",
     "name": "京タコス",
     "location": "",
