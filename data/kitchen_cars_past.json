@@ -1991,6 +1991,28 @@
     "url": "https://schedule.mellow.jp/ss_web/shops/rXSBl"
   },
   {
+    "id": "EpSrJN",
+    "name": "Lo Splendore",
+    "location": "",
+    "date": "2026-12-10",
+    "start_time": "11:00",
+    "end_time": "17:00",
+    "business_hours": "11:00〜17:00",
+    "headline": "生パスタ ペペロンチーノ",
+    "url": "https://schedule.mellow.jp/ss_web/shops/EpSrJN"
+  },
+  {
+    "id": "pMSXgz",
+    "name": "SKY KITCHEN",
+    "location": "",
+    "date": "2026-12-10",
+    "start_time": "11:00",
+    "end_time": "17:00",
+    "business_hours": "11:00〜17:00",
+    "headline": "照り焼きチキン",
+    "url": "https://schedule.mellow.jp/ss_web/shops/pMSXgz"
+  },
+  {
     "id": "dqSeXG",
     "name": "京タコス",
     "location": "",
