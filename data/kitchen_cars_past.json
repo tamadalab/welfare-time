@@ -2082,6 +2082,28 @@
     "id": "vmSoDg",
     "name": "なかむーん家",
     "location": "",
+    "date": "2026-12-23",
+    "start_time": "11:00",
+    "end_time": "17:00",
+    "business_hours": "11:00〜17:00",
+    "headline": "あいがけカレー",
+    "url": "https://schedule.mellow.jp/ss_web/shops/vmSoDg"
+  },
+  {
+    "id": "rXSBl",
+    "name": "京都 咲たこ",
+    "location": "",
+    "date": "2026-12-23",
+    "start_time": "11:00",
+    "end_time": "17:00",
+    "business_hours": "11:00〜17:00",
+    "headline": "咲たこ特製揚げたこ",
+    "url": "https://schedule.mellow.jp/ss_web/shops/rXSBl"
+  },
+  {
+    "id": "vmSoDg",
+    "name": "なかむーん家",
+    "location": "",
     "date": "2027-01-06",
     "start_time": "11:00",
     "end_time": "17:00",
