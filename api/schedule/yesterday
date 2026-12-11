@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-10",
+  "date": "2026-12-11",
   "timezone": "JST",
   "facilities": [
     {
@@ -241,11 +241,11 @@
       "note": ""
     },
     {
-      "id": "EpSrJN",
-      "name": "Lo Splendore",
-      "url": "https://schedule.mellow.jp/ss_web/shops/EpSrJN",
+      "id": "evSkPV",
+      "name": "こむくろキッチン",
+      "url": "https://schedule.mellow.jp/ss_web/shops/evSkPV",
       "image_url": "",
-      "headline": "生パスタ ペペロンチーノ",
+      "headline": "トンカツ弁当",
       "location": "大学内指定場所",
       "google_map": "",
       "category": "キッチンカー",
@@ -255,11 +255,11 @@
       "note": ""
     },
     {
-      "id": "pMSXgz",
-      "name": "SKY KITCHEN",
-      "url": "https://schedule.mellow.jp/ss_web/shops/pMSXgz",
+      "id": "dqSe1b",
+      "name": "メロンパンみのり",
+      "url": "https://schedule.mellow.jp/ss_web/shops/dqSe1b",
       "image_url": "",
-      "headline": "照り焼きチキン",
+      "headline": "メロンパンみのり",
       "location": "大学内指定場所",
       "google_map": "",
       "category": "キッチンカー",
