@@ -2123,6 +2123,17 @@
     "url": "https://schedule.mellow.jp/ss_web/shops/pMSXgz"
   },
   {
+    "id": "dqSe1b",
+    "name": "メロンパンみのり",
+    "location": "",
+    "date": "2026-12-25",
+    "start_time": "11:00",
+    "end_time": "17:00",
+    "business_hours": "11:00〜17:00",
+    "headline": "メロンパンみのり",
+    "url": "https://schedule.mellow.jp/ss_web/shops/dqSe1b"
+  },
+  {
     "id": "vmSoDg",
     "name": "なかむーん家",
     "location": "",
@@ -2220,5 +2231,16 @@
     "business_hours": "11:00〜17:00",
     "headline": "メロンパンみのり",
     "url": "https://schedule.mellow.jp/ss_web/shops/dqSe1b"
+  },
+  {
+    "id": "XESDOr",
+    "name": "雨ノチ晴レ",
+    "location": "",
+    "date": "2027-01-08",
+    "start_time": "11:00",
+    "end_time": "17:00",
+    "business_hours": "11:00〜17:00",
+    "headline": "チキンオーバーライス",
+    "url": "https://schedule.mellow.jp/ss_web/shops/XESDOr"
   }
 ]
