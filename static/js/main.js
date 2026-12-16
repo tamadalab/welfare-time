@@ -227,6 +227,7 @@ async function fetchData() {
             // マップの操作は、最初の描画が終わってから一度だけ初期化する。
             // イベントは一覧とマップに委譲するので、描き直すたびに初期化し直す必要はない。
             render(isMapPage ? initMapInteractions : undefined);
+            startShopStatusRefresh(rerender);
             renderProvenance(currentData.sources, status ? status.sources : []);
         } else if (shopGrid) {
             shopGrid.innerHTML = '<div class="col-span-full text-center text-slate-400 py-12">営業予定が見つかりませんでした</div>';
@@ -386,6 +387,50 @@ function render(onRendered) {
     });
 
     if (onRendered) onRendered();
+}
+
+/**
+ * 表示中のすべての店舗の営業状態をつないだ文字列を返す。
+ * 絞り込みで隠れている店舗も含める。「営業中のみ表示」で、隠れていた店舗が営業中になれば表示し直すためである。
+ * @returns {string}
+ */
+function shopStatusSignature() {
+    const targetDateStr = getTargetDateStr();
+    return currentData.facilities
+        .map(s => getShopStatus(s.start_time, s.end_time, targetDateStr).label)
+        .join('|');
+}
+
+/**
+ * ページを開いたままにしても、営業状態の表示が今の時刻に合うようにする。
+ * 営業状態は、取得済みの開店・閉店の時刻と今の時刻だけで決まるので、API は読み直さない。
+ * 分が変わるたびと、タブが前面に戻ったときに判定し直し、前回の描画から変わったときだけ描き直す。
+ * 変わるのは開店と閉店の時刻だけなので、読んでいる途中にカードの並びが毎分動くことはない。
+ * @param {Function} rerender - 一覧を描き直す関数。絞り込みや並び替えのときと同じものを渡す
+ */
+function startShopStatusRefresh(rerender) {
+    let renderedSignature = shopStatusSignature();
+    const refresh = () => {
+        const signature = shopStatusSignature();
+        if (signature === renderedSignature) return;
+        renderedSignature = signature;
+        rerender();
+    };
+
+    // 日本時間と UTC の差はちょうど9時間なので、Date.now() の分の切れ目は日本時間の分の切れ目と一致する。
+    // 開店や閉店の時刻になったらすぐに変わるよう、分の切れ目の少しあとに判定する。
+    const scheduleNext = () => {
+        setTimeout(() => {
+            refresh();
+            scheduleNext();
+        }, 60000 - (Date.now() % 60000) + 100);
+    };
+    scheduleNext();
+
+    // 後ろにあるタブではタイマーが間引かれるので、前面に戻ったときにすぐ合わせる。
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') refresh();
+    });
 }
 
 /**
