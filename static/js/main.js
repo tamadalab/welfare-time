@@ -184,7 +184,6 @@ async function fetchData() {
     });
     document.querySelectorAll('[data-action="today"]').forEach(btn => {
         btn.onclick = () => window.location.search = '';
-        btn.disabled = (targetDateStr === todayJst());
     });
 
     try {
