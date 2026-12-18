@@ -2233,6 +2233,17 @@
     "url": "https://schedule.mellow.jp/ss_web/shops/dqSe1b"
   },
   {
+    "id": "WkSbLG",
+    "name": "京都ぽーく亭",
+    "location": "",
+    "date": "2026-12-22",
+    "start_time": "11:00",
+    "end_time": "17:00",
+    "business_hours": "11:00〜17:00",
+    "headline": "永田茶園の3種のラテ",
+    "url": "https://schedule.mellow.jp/ss_web/shops/WkSbLG"
+  },
+  {
     "id": "XESDOr",
     "name": "雨ノチ晴レ",
     "location": "",
@@ -2242,5 +2253,16 @@
     "business_hours": "11:00〜17:00",
     "headline": "チキンオーバーライス",
     "url": "https://schedule.mellow.jp/ss_web/shops/XESDOr"
+  },
+  {
+    "id": "bWSkRy",
+    "name": "車輪亭",
+    "location": "",
+    "date": "2027-01-15",
+    "start_time": "11:00",
+    "end_time": "17:00",
+    "business_hours": "11:00〜17:00",
+    "headline": "韓国風ビビンバ",
+    "url": "https://schedule.mellow.jp/ss_web/shops/bWSkRy"
   }
 ]
