@@ -1,9 +1,9 @@
 {
-  "last_updated": "2026-12-19T07:03:22.873901+09:00",
+  "last_updated": "2026-12-20T07:04:22.690775+09:00",
   "timezone": "JST",
   "data_range": {
     "start": "2026-05-01",
-    "end": "2027-01-20"
+    "end": "2027-01-21"
   },
   "shop_count": 59,
   "sources": [
