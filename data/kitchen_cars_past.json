@@ -2134,6 +2134,28 @@
     "url": "https://schedule.mellow.jp/ss_web/shops/dqSe1b"
   },
   {
+    "id": "XESDOr",
+    "name": "雨ノチ晴レ",
+    "location": "",
+    "date": "2026-12-28",
+    "start_time": "11:00",
+    "end_time": "17:00",
+    "business_hours": "11:00〜17:00",
+    "headline": "チキンオーバーライス",
+    "url": "https://schedule.mellow.jp/ss_web/shops/XESDOr"
+  },
+  {
+    "id": "dqSeXG",
+    "name": "京タコス",
+    "location": "",
+    "date": "2026-12-28",
+    "start_time": "11:00",
+    "end_time": "17:00",
+    "business_hours": "11:00〜17:00",
+    "headline": "お肉たっぷりタコライス",
+    "url": "https://schedule.mellow.jp/ss_web/shops/dqSeXG"
+  },
+  {
     "id": "vmSoDg",
     "name": "なかむーん家",
     "location": "",
@@ -2242,6 +2264,17 @@
     "business_hours": "11:00〜17:00",
     "headline": "京都ぽーくの塩豚丼",
     "url": "https://schedule.mellow.jp/ss_web/shops/WkSbLG"
+  },
+  {
+    "id": "aAS86w",
+    "name": "Yukui",
+    "location": "",
+    "date": "2026-12-25",
+    "start_time": "11:00",
+    "end_time": "17:00",
+    "business_hours": "11:00〜17:00",
+    "headline": "タコライス",
+    "url": "https://schedule.mellow.jp/ss_web/shops/aAS86w"
   },
   {
     "id": "XESDOr",
