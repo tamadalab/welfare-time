@@ -1,0 +1,19 @@
+{
+  "id": "aAS86w",
+  "name": "Yukui",
+  "url": "https://schedule.mellow.jp/ss_web/shops/aAS86w",
+  "image_url": "",
+  "headline": "タコライス",
+  "location": "大学内指定場所",
+  "google_map": "",
+  "category": "キッチンカー",
+  "schedules": [
+    {
+      "date": "2026-12-25",
+      "location": "大学内指定場所",
+      "start_time": "11:00",
+      "end_time": "17:00",
+      "note": ""
+    }
+  ]
+}
