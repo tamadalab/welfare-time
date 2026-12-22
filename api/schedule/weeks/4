@@ -328,6 +328,7 @@
     },
     {
       "date": "2027-01-24",
+      "timezone": "JST",
       "facilities": [],
       "sources": []
     }
