@@ -644,6 +644,48 @@
       "start_time": "11:30",
       "end_time": "13:30",
       "note": ""
+    },
+    {
+      "date": "2027-01-07",
+      "location": "並楽館2F",
+      "start_time": "11:30",
+      "end_time": "13:30",
+      "note": ""
+    },
+    {
+      "date": "2027-01-08",
+      "location": "並楽館2F",
+      "start_time": "11:30",
+      "end_time": "13:30",
+      "note": ""
+    },
+    {
+      "date": "2027-01-12",
+      "location": "並楽館2F",
+      "start_time": "11:30",
+      "end_time": "13:30",
+      "note": ""
+    },
+    {
+      "date": "2027-01-14",
+      "location": "並楽館2F",
+      "start_time": "11:30",
+      "end_time": "13:30",
+      "note": ""
+    },
+    {
+      "date": "2027-01-15",
+      "location": "並楽館2F",
+      "start_time": "11:30",
+      "end_time": "13:30",
+      "note": ""
+    },
+    {
+      "date": "2027-01-18",
+      "location": "並楽館2F",
+      "start_time": "11:30",
+      "end_time": "13:30",
+      "note": ""
     }
   ]
 }
