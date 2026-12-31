@@ -1,9 +1,9 @@
 {
-  "last_updated": "2026-12-31T07:04:08.242765+09:00",
+  "last_updated": "2027-01-01T07:04:29.471987+09:00",
   "timezone": "JST",
   "data_range": {
     "start": "2026-05-01",
-    "end": "2027-02-01"
+    "end": "2027-12-28"
   },
   "shop_count": 60,
   "sources": [
@@ -69,6 +69,13 @@
       "month": "2027-01",
       "last_modified": "2026-12-23T10:17:33+09:00",
       "fetched_at": "2026-12-24T07:04:08.618194+09:00"
+    },
+    {
+      "name": "2027_12.pdf",
+      "url": "https://tamadalab.github.io/welfare-time/daily/2027_12.pdf",
+      "month": "2027-12",
+      "last_modified": "2026-12-18T15:34:03+09:00",
+      "fetched_at": "2027-01-01T07:04:17.047756+09:00"
     }
   ]
 }
